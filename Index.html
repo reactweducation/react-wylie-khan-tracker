@@ -1,0 +1,2005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>REACT-Wylie | Khan Academy Summer Tracker</title>
+
+<meta name="theme-color" content="#00d4aa">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="REACT-Wylie">
+<meta name="application-name" content="REACT-Wylie Tracker">
+<meta name="description" content="Khan Academy Summer 2026 progress tracker for REACT-Wylie families and staff.">
+<link rel="manifest" id="pwa-manifest">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='38' fill='%2307111f'/%3E%3Crect x='16' y='16' width='160' height='160' rx='28' fill='%230f2040'/%3E%3Ctext x='96' y='118' text-anchor='middle' font-size='88' font-family='Arial Black,sans-serif' fill='%2300d4aa' font-weight='900'%3ER%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#07111f;--navy2:#0d1e35;--card:#0f2040;--card2:#132848;
+  --teal:#00d4aa;--teal2:#00b090;--gold:#ffb830;--coral:#ff6b6b;
+  --sky:#38bdf8;--lav:#a78bfa;--green:#22c55e;--pink:#f472b6;
+  --white:#eef4ff;--muted:#7a8aa0;
+  --border:rgba(0,212,170,0.13);--border2:rgba(255,255,255,0.07);
+  --success:#22c55e;--warn:#f59e0b;--danger:#ef4444;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--navy);color:var(--white);font-family:'DM Sans',sans-serif;min-height:100vh;font-size:14px;line-height:1.5}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 90% 60% at 15% 0%,rgba(0,212,170,.08) 0%,transparent 55%),
+             radial-gradient(ellipse 60% 50% at 85% 90%,rgba(56,189,248,.06) 0%,transparent 50%)}
+.app{position:relative;z-index:1;min-height:100vh}
+.container{max-width:1100px;margin:0 auto;padding:0 20px}
+
+/* ── HEADER ── */
+.site-header{padding:14px 0;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;
+  background:rgba(7,17,31,.93);backdrop-filter:blur(14px)}
+.hdr-inner{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-mark{width:36px;height:36px;border-radius:8px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--teal),var(--sky));
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Syne',sans-serif;font-weight:800;font-size:14px;color:var(--navy)}
+.logo-text strong{font-family:'Syne',sans-serif;font-size:14px;font-weight:800;display:block;line-height:1.2}
+.logo-text span{font-size:10px;color:var(--muted)}
+.hdr-right{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.role-pill{padding:4px 11px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;border:1px solid}
+.rp-parent  {background:rgba(0,212,170,.12); color:var(--teal);  border-color:rgba(0,212,170,.3)}
+.rp-staff   {background:rgba(56,189,248,.12); color:var(--sky);   border-color:rgba(56,189,248,.3)}
+.rp-director{background:rgba(255,184,48,.12); color:var(--gold);  border-color:rgba(255,184,48,.3)}
+.rp-admin   {background:rgba(167,139,250,.12);color:var(--lav);   border-color:rgba(167,139,250,.3)}
+.rp-super   {background:rgba(244,114,182,.12);color:var(--pink);  border-color:rgba(244,114,182,.3)}
+.hdr-user{font-size:11px;color:var(--muted)}
+.hdr-btn{padding:5px 12px;border-radius:7px;border:1px solid var(--border2);
+  background:rgba(255,255,255,.06);color:var(--white);font-size:11px;font-weight:500;
+  cursor:pointer;transition:all .18s;font-family:'DM Sans',sans-serif}
+.hdr-btn:hover{background:rgba(255,255,255,.12)}
+
+/* ── SCREENS ── */
+.screen{display:none;padding:22px 0 60px}
+.screen.active{display:block}
+
+/* ── WELCOME ── */
+.welcome-outer{max-width:700px;margin:48px auto 0}
+.welcome-outer h1{font-family:'Syne',sans-serif;font-size:clamp(24px,4vw,38px);font-weight:800;
+  line-height:1.15;margin-bottom:8px;text-align:center}
+.welcome-outer h1 span{color:var(--teal)}
+.welcome-outer .sub{color:var(--muted);font-size:13px;margin-bottom:28px;text-align:center}
+.role-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:11px;margin-bottom:16px}
+.role-card{background:var(--card);border:2px solid var(--border2);border-radius:14px;
+  padding:22px 16px;cursor:pointer;transition:all .2s;text-align:center}
+.role-card:hover{transform:translateY(-2px);background:var(--card2)}
+.rc-parent:hover  {border-color:var(--teal)}
+.rc-staff:hover   {border-color:var(--sky)}
+.rc-director:hover{border-color:var(--gold)}
+.rc-admin:hover   {border-color:var(--lav)}
+.rc-super:hover   {border-color:var(--pink)}
+.rc-icon{font-size:30px;margin-bottom:8px}
+.rc-title{font-family:'Syne',sans-serif;font-weight:700;font-size:13px;margin-bottom:3px}
+.rc-desc{font-size:11px;color:var(--muted)}
+
+/* ── TABS ── */
+.tab-bar{display:flex;gap:3px;margin-bottom:20px;background:var(--card);
+  border-radius:9px;padding:3px;border:1px solid var(--border);width:fit-content;flex-wrap:wrap}
+.tab-btn{padding:6px 14px;border-radius:7px;border:none;background:transparent;color:var(--muted);
+  font-family:'DM Sans',sans-serif;font-size:11px;font-weight:500;cursor:pointer;transition:all .18s;white-space:nowrap}
+.tab-btn.active{background:linear-gradient(135deg,var(--teal),var(--teal2));color:var(--navy);font-weight:700}
+.tab-btn:hover:not(.active){color:var(--white)}
+.tab-panel{display:none}.tab-panel.active{display:block}
+
+/* ── TYPOGRAPHY ── */
+.page-title{font-family:'Syne',sans-serif;font-size:19px;font-weight:800;margin-bottom:3px}
+.page-sub{font-size:12px;color:var(--muted);margin-bottom:18px}
+.sec-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px;flex-wrap:wrap;gap:8px}
+.sec-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700}
+.divider{height:1px;background:var(--border2);margin:16px 0}
+
+/* ── CARD ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:17px}
+.card+.card{margin-top:11px}
+.card-title{font-family:'Syne',sans-serif;font-weight:700;font-size:12px;margin-bottom:11px;
+  display:flex;align-items:center;gap:6px}
+.card-title span{font-size:14px}
+
+/* ── STAT TILES ── */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px;margin-bottom:16px}
+.stat-tile{background:var(--card);border:1px solid var(--border);border-radius:11px;
+  padding:13px;position:relative;overflow:hidden}
+.stat-tile::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:11px 11px 0 0}
+.st-teal::after{background:linear-gradient(90deg,var(--teal),var(--sky))}
+.st-gold::after{background:linear-gradient(90deg,var(--gold),#ffd97d)}
+.st-coral::after{background:linear-gradient(90deg,var(--coral),#ff9e9e)}
+.st-lav::after{background:linear-gradient(90deg,var(--lav),#c4b5fd)}
+.st-green::after{background:linear-gradient(90deg,var(--green),#86efac)}
+.st-pink::after{background:linear-gradient(90deg,var(--pink),#f9a8d4)}
+.stat-label{font-size:9px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.7px}
+.stat-num{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;margin:3px 0 1px}
+.st-teal .stat-num{color:var(--teal)}.st-gold .stat-num{color:var(--gold)}
+.st-coral .stat-num{color:var(--coral)}.st-lav .stat-num{color:var(--lav)}
+.st-green .stat-num{color:var(--green)}.st-pink .stat-num{color:var(--pink)}
+.stat-hint{font-size:10px;color:var(--muted)}
+
+/* ── FORMS ── */
+.field{margin-bottom:11px}
+.field label{display:block;font-size:10px;font-weight:600;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px}
+.field input,.field select,.field textarea{width:100%;background:rgba(255,255,255,.05);
+  border:1px solid var(--border2);border-radius:8px;padding:8px 11px;color:var(--white);
+  font-family:'DM Sans',sans-serif;font-size:13px;outline:none;transition:border-color .18s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--teal);background:rgba(0,212,170,.04)}
+.field input::placeholder{color:var(--muted)}
+.field select option{background:var(--navy2);color:var(--white)}
+.field textarea{resize:vertical;min-height:60px}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.field-row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+@media(max-width:480px){.field-row,.field-row3{grid-template-columns:1fr}}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:8px 16px;
+  border-radius:8px;border:none;font-family:'DM Sans',sans-serif;font-size:12px;
+  font-weight:600;cursor:pointer;transition:all .18s;white-space:nowrap}
+.btn-primary{background:linear-gradient(135deg,var(--teal),var(--teal2));color:var(--navy)}
+.btn-primary:hover{opacity:.88;transform:translateY(-1px)}
+.btn-secondary{background:rgba(255,255,255,.07);border:1px solid var(--border2);color:var(--white)}
+.btn-secondary:hover{background:rgba(255,255,255,.12)}
+.btn-danger{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.25);color:var(--coral)}
+.btn-danger:hover{background:rgba(239,68,68,.22)}
+.btn-gold{background:linear-gradient(135deg,var(--gold),#e8a020);color:var(--navy)}
+.btn-gold:hover{opacity:.88}
+.btn-lav{background:linear-gradient(135deg,var(--lav),#7c3aed);color:#fff}
+.btn-lav:hover{opacity:.88}
+.btn-pink{background:linear-gradient(135deg,var(--pink),#db2777);color:#fff}
+.btn-pink:hover{opacity:.88}
+.btn-sm{padding:4px 10px;font-size:11px;border-radius:6px}
+.btn-block{width:100%;justify-content:center}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none!important}
+
+/* ── CHILD INPUT ── */
+.children-inputs{display:flex;flex-direction:column;gap:6px}
+.child-input-row{display:grid;grid-template-columns:1fr 88px 32px;gap:6px;align-items:end}
+.remove-row-btn{width:32px;height:34px;background:rgba(255,107,107,.1);
+  border:1px solid rgba(255,107,107,.22);border-radius:6px;color:var(--coral);
+  cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;
+  transition:all .15s;flex-shrink:0}
+.remove-row-btn:hover{background:rgba(255,107,107,.22)}
+.add-row-link{font-size:11px;color:var(--teal);background:none;border:none;
+  cursor:pointer;text-decoration:underline;text-underline-offset:2px;
+  margin-top:3px;font-family:'DM Sans',sans-serif}
+
+/* ── GRADE TAGS ── */
+.gtag{display:inline-block;padding:2px 7px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:.3px}
+.gtag-k2 {background:rgba(0,212,170,.15);color:var(--teal)}
+.gtag-35 {background:rgba(255,184,48,.15);color:var(--gold)}
+.gtag-68 {background:rgba(255,107,107,.15);color:var(--coral)}
+.gtag-912{background:rgba(167,139,250,.15);color:var(--lav)}
+
+/* ── STATUS PILLS ── */
+.status-pill{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:600;padding:2px 7px;border-radius:20px}
+.sp-good  {background:rgba(34,197,94,.15);color:var(--success)}
+.sp-warn  {background:rgba(245,158,11,.15);color:var(--warn)}
+.sp-danger{background:rgba(239,68,68,.15);color:var(--danger)}
+.sp-none  {background:rgba(255,255,255,.06);color:var(--muted)}
+
+/* ── FAMILY CARDS ── */
+.family-summary{background:var(--card);border:1px solid var(--border);border-radius:13px;overflow:hidden;margin-bottom:11px}
+.fam-header{display:flex;align-items:center;justify-content:space-between;
+  padding:13px 17px;cursor:pointer;transition:background .15s}
+.fam-header:hover{background:rgba(255,255,255,.02)}
+.fam-left{display:flex;align-items:center;gap:10px}
+.fam-avatar{width:38px;height:38px;border-radius:9px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Syne',sans-serif;font-weight:800;font-size:15px}
+.fam-name{font-family:'Syne',sans-serif;font-weight:700;font-size:13px}
+.fam-meta{font-size:10px;color:var(--muted);margin-top:1px}
+.fam-right{display:flex;align-items:center;gap:8px}
+.prog-ring{width:40px;height:40px;flex-shrink:0}
+.fam-chevron{color:var(--muted);font-size:13px;transition:transform .25s;margin-left:2px}
+.fam-open .fam-chevron{transform:rotate(180deg)}
+.fam-body{display:none;padding:0 17px 14px}
+.fam-open .fam-body{display:block}
+
+/* ── TABLES ── */
+.data-table{width:100%;border-collapse:collapse;font-size:12px}
+.data-table th{font-size:9px;font-weight:600;color:var(--muted);text-transform:uppercase;
+  letter-spacing:.6px;padding:5px 9px;text-align:left;border-bottom:1px solid var(--border2)}
+.data-table td{padding:8px 9px;border-bottom:1px solid rgba(255,255,255,.03);vertical-align:middle}
+.data-table tr:last-child td{border-bottom:none}
+.data-table tr:hover td{background:rgba(255,255,255,.018)}
+.mini-bar{height:5px;background:rgba(255,255,255,.07);border-radius:3px;overflow:hidden;margin-top:2px;min-width:48px}
+.mini-fill{height:100%;border-radius:3px;transition:width .4s}
+
+/* ── LOG ENTRIES ── */
+.log-history{display:flex;flex-direction:column;gap:5px;margin-top:7px}
+.log-entry{display:grid;grid-template-columns:50px 1fr 1fr 1fr auto;gap:6px;align-items:center;
+  background:rgba(255,255,255,.03);border-radius:7px;padding:6px 10px;font-size:11px}
+.log-week{color:var(--teal);font-weight:700}
+.log-val span{color:var(--muted);font-size:10px}
+.delete-log{background:none;border:none;color:var(--muted);cursor:pointer;font-size:12px;
+  padding:2px 4px;border-radius:4px;transition:color .15s}
+.delete-log:hover{color:var(--coral)}
+
+/* ── LEADERBOARD ── */
+.lb-row{display:flex;align-items:center;gap:9px;padding:8px 12px;
+  border-radius:9px;background:rgba(255,255,255,.03);margin-bottom:5px}
+.lb-rank{font-family:'Syne',sans-serif;font-weight:800;font-size:16px;color:var(--muted);width:24px;flex-shrink:0}
+.lb-rank.r1{color:var(--gold)}.lb-rank.r2{color:#aaa}.lb-rank.r3{color:#cd7f32}
+.lb-info{flex:1;min-width:0}
+.lb-name{font-weight:600;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb-meta{font-size:10px;color:var(--muted)}
+.lb-pts{font-family:'Syne',sans-serif;font-weight:800;font-size:13px;color:var(--teal)}
+
+/* ── STAFF/ADMIN CARDS ── */
+.user-card{background:var(--card);border:1px solid var(--border);border-radius:13px;
+  padding:15px;display:flex;align-items:center;gap:12px;margin-bottom:9px}
+.user-avatar{width:40px;height:40px;border-radius:9px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Syne',sans-serif;font-weight:800;font-size:15px}
+.user-info{flex:1;min-width:0}
+.user-name{font-family:'Syne',sans-serif;font-weight:700;font-size:13px}
+.user-meta{font-size:10px;color:var(--muted);margin-top:1px}
+.user-actions{display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap}
+
+/* ── ANNOUNCEMENT ── */
+.announcement{background:linear-gradient(135deg,rgba(0,212,170,.12),rgba(56,189,248,.08));
+  border:1px solid rgba(0,212,170,.25);border-radius:13px;padding:15px;margin-bottom:11px}
+.ann-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.ann-title{font-family:'Syne',sans-serif;font-weight:700;font-size:13px}
+.ann-date{font-size:10px;color:var(--muted)}
+.ann-body{font-size:12px;color:var(--muted);line-height:1.6}
+.ann-tag{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;
+  margin-bottom:8px}
+.at-all{background:rgba(0,212,170,.15);color:var(--teal)}
+.at-staff{background:rgba(56,189,248,.15);color:var(--sky)}
+.at-parents{background:rgba(255,184,48,.15);color:var(--gold)}
+
+/* ── PERMISSION GRID ── */
+.perm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:7px}
+.perm-tile{background:rgba(255,255,255,.04);border:1px solid var(--border2);border-radius:9px;
+  padding:10px 12px;text-align:center}
+.perm-icon{font-size:18px;margin-bottom:4px}
+.perm-label{font-size:10px;font-weight:600;color:var(--muted)}
+.perm-yes{border-color:rgba(34,197,94,.3);background:rgba(34,197,94,.07)}
+.perm-yes .perm-label{color:var(--success)}
+.perm-no .perm-label{color:var(--muted);opacity:.5}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;
+  align-items:center;justify-content:center;z-index:200;backdrop-filter:blur(6px);padding:18px}
+.modal-overlay.open{display:flex}
+.modal{background:var(--card2);border:1px solid var(--border);border-radius:17px;
+  padding:24px;width:100%;max-width:460px;max-height:90vh;overflow-y:auto;
+  animation:slideUp .22s ease}
+@keyframes slideUp{from{transform:translateY(14px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-title{font-family:'Syne',sans-serif;font-weight:800;font-size:16px;margin-bottom:3px}
+.modal-sub{font-size:11px;color:var(--muted);margin-bottom:16px}
+.modal-actions{display:flex;gap:8px;margin-top:16px}
+.modal-actions .btn{flex:1}
+
+/* ── TOAST ── */
+.toast-wrap{position:fixed;bottom:20px;right:20px;z-index:300;display:flex;flex-direction:column;gap:6px}
+.toast{background:var(--card2);border:1px solid var(--border);border-radius:10px;
+  padding:10px 15px;font-size:12px;font-weight:500;display:flex;align-items:center;gap:8px;
+  animation:toastIn .25s ease;max-width:260px;box-shadow:0 8px 28px rgba(0,0,0,.4)}
+@keyframes toastIn{from{transform:translateX(16px);opacity:0}to{transform:translateX(0);opacity:1}}
+.toast.t-success{border-color:rgba(34,197,94,.4)}
+.toast.t-error{border-color:rgba(239,68,68,.4)}
+.toast.t-info{border-color:rgba(56,189,248,.4)}
+
+/* ── GRADE BAND CARDS ── */
+.band-card{background:var(--card);border:1px solid var(--border);border-radius:13px;overflow:hidden;margin-bottom:9px}
+.band-header{display:flex;align-items:center;justify-content:space-between;padding:13px 17px;cursor:pointer}
+.band-dot{width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;
+  font-family:'Syne',sans-serif;font-weight:800;font-size:10px;border:1.5px solid}
+.band-body{padding:0 17px;max-height:0;overflow:hidden;transition:max-height .35s ease,padding .2s}
+.band-open .band-body{max-height:700px;padding:0 17px 15px}
+.goal-row{display:flex;align-items:flex-start;gap:8px;padding:7px 10px;border-radius:8px;
+  font-size:12px;background:rgba(255,255,255,.03);margin-bottom:5px}
+.goal-ic{font-size:13px;flex-shrink:0;margin-top:1px}
+.goal-txt b{display:block;font-weight:600;margin-bottom:1px}
+.goal-txt small{color:var(--muted);font-size:11px}
+
+/* ── GUIDE ── */
+.guide-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+@media(max-width:580px){.guide-grid{grid-template-columns:1fr}}
+.week-map{width:100%;border-collapse:collapse}
+.week-map th{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;
+  padding:5px 8px;border-bottom:1px solid var(--border2);text-align:left}
+.week-map td{padding:7px 8px;border-bottom:1px solid rgba(255,255,255,.03);font-size:11px;vertical-align:top}
+.week-map tr:last-child td{border-bottom:none}
+.wm-week{color:var(--teal);font-weight:700;white-space:nowrap}
+
+/* ── BADGES ── */
+.badge-row{display:flex;align-items:center;gap:9px;padding:9px 12px;
+  background:rgba(255,255,255,.03);border-radius:9px;margin-bottom:7px}
+.badge-icon{font-size:20px;flex-shrink:0}
+.badge-info b{display:block;font-weight:600;font-size:12px}
+.badge-info small{color:var(--muted);font-size:10px}
+.badge-earned{color:var(--success);font-size:10px;font-weight:700;margin-left:auto;white-space:nowrap}
+.badge-locked{color:var(--muted);font-size:10px;margin-left:auto;white-space:nowrap}
+
+/* ── NOTES/MESSAGING ── */
+.msg-thread{display:flex;flex-direction:column;gap:8px;margin-bottom:12px;max-height:280px;overflow-y:auto}
+.msg-bubble{padding:9px 12px;border-radius:10px;font-size:12px;line-height:1.5;max-width:85%}
+.msg-bubble.outgoing{background:rgba(0,212,170,.14);margin-left:auto;border-bottom-right-radius:3px}
+.msg-bubble.incoming{background:rgba(255,255,255,.06);margin-right:auto;border-bottom-left-radius:3px}
+.msg-meta{font-size:10px;color:var(--muted);margin-top:3px}
+
+@media(max-width:560px){
+  .log-entry{grid-template-columns:45px 1fr 1fr}
+  .log-entry>:nth-child(4){display:none}
+}
+@media(max-width:380px){
+  .role-grid{grid-template-columns:1fr 1fr}
+  .tab-btn{font-size:10px;padding:6px 9px}
+}
+
+/* ── OFFLINE BANNER ── */
+#offline-banner{display:none;position:fixed;top:60px;left:50%;transform:translateX(-50%);
+  background:rgba(245,158,11,.95);color:#000;padding:8px 20px;border-radius:20px;
+  font-size:12px;font-weight:600;z-index:999;backdrop-filter:blur(8px)}
+/* ── INSTALL PROMPT ── */
+#install-bar{display:none;position:fixed;bottom:0;left:0;right:0;
+  background:var(--card2);border-top:1px solid var(--border);
+  padding:12px 20px;z-index:100;
+  display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#install-bar p{font-size:13px;margin:0}
+#install-bar .ib-btns{display:flex;gap:8px}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ═══ HEADER ═══ -->
+<header class="site-header">
+  <div class="container">
+    <div class="hdr-inner">
+      <div class="logo">
+        <div class="logo-mark">R</div>
+        <div class="logo-text">
+          <strong>REACT-Wylie</strong>
+          <span>Khan Academy Summer 2026</span>
+        </div>
+      </div>
+      <div class="hdr-right" id="hdr-right">
+        <span id="hdr-role-pill" style="display:none"></span>
+        <span id="hdr-username" class="hdr-user" style="display:none"></span>
+        <button class="hdr-btn" id="hdr-logout" style="display:none" onclick="logout()">← Switch Role</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ═══ SCREEN: WELCOME ═══ -->
+<div class="screen active" id="screen-welcome">
+  <div class="container">
+    <div class="welcome-outer">
+      <h1>Khan Academy Summer<br><span>Tracker 2026</span></h1>
+      <p class="sub">Select your role to continue. June 2 – August 1, 2026 · Grades K–12</p>
+      <div class="role-grid">
+        <div class="role-card rc-parent" onclick="enterAs('parent')">
+          <div class="rc-icon">👨‍👩‍👧</div>
+          <div class="rc-title">Parent</div>
+          <div class="rc-desc">Register family, add children &amp; log weekly progress</div>
+        </div>
+        <div class="role-card rc-staff" onclick="enterAs('staff')">
+          <div class="rc-icon">🧑‍🏫</div>
+          <div class="rc-title">Staff / Counselor</div>
+          <div class="rc-desc">Monitor assigned families, post notes &amp; send encouragement</div>
+        </div>
+        <div class="role-card rc-director" onclick="enterAs('director')">
+          <div class="rc-icon">📋</div>
+          <div class="rc-title">Director</div>
+          <div class="rc-desc">View all families, run reports &amp; manage program milestones</div>
+        </div>
+        <div class="role-card rc-admin" onclick="enterAs('admin')">
+          <div class="rc-icon">🛡️</div>
+          <div class="rc-title">Admin</div>
+          <div class="rc-desc">Manage staff accounts, announcements &amp; program settings</div>
+        </div>
+        <div class="role-card rc-super" onclick="enterAs('super')">
+          <div class="rc-icon">⚙️</div>
+          <div class="rc-title">Super Admin</div>
+          <div class="rc-desc">Full system access — users, data, settings &amp; audit logs</div>
+        </div>
+      </div>
+      <p style="font-size:10px;color:var(--muted);text-align:center">Data saved in your browser · No account required for parents</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SCREEN: PARENT ═══ -->
+<div class="screen" id="screen-parent">
+  <div class="container">
+    <div id="parent-setup"   style="display:none"></div>
+    <div id="parent-picker"  style="display:none"></div>
+    <div id="parent-dash"    style="display:none">
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="pTab('progress',this)">My Progress</button>
+        <button class="tab-btn" onclick="pTab('log',this)">Log This Week</button>
+        <button class="tab-btn" onclick="pTab('badges',this)">Milestones</button>
+        <button class="tab-btn" onclick="pTab('messages',this)">Messages</button>
+        <button class="tab-btn" onclick="pTab('goals',this)">Grade Goals</button>
+        <button class="tab-btn" onclick="pTab('guide',this)">Program Guide</button>
+      </div>
+      <div class="tab-panel active" id="pt-progress"></div>
+      <div class="tab-panel" id="pt-log"></div>
+      <div class="tab-panel" id="pt-badges"></div>
+      <div class="tab-panel" id="pt-messages"></div>
+      <div class="tab-panel" id="pt-goals"></div>
+      <div class="tab-panel" id="pt-guide"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SCREEN: STAFF ═══ -->
+<div class="screen" id="screen-staff">
+  <div class="container">
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="sTab('my-families',this)">My Families</button>
+      <button class="tab-btn" onclick="sTab('checkins',this)">Check-Ins</button>
+      <button class="tab-btn" onclick="sTab('messages',this)">Messages</button>
+      <button class="tab-btn" onclick="sTab('announcements',this)">Announcements</button>
+      <button class="tab-btn" onclick="sTab('goals',this)">Grade Goals</button>
+      <button class="tab-btn" onclick="sTab('guide',this)">Program Guide</button>
+    </div>
+    <div class="tab-panel active" id="st-my-families"></div>
+    <div class="tab-panel" id="st-checkins"></div>
+    <div class="tab-panel" id="st-messages"></div>
+    <div class="tab-panel" id="st-announcements"></div>
+    <div class="tab-panel" id="st-goals"></div>
+    <div class="tab-panel" id="st-guide"></div>
+  </div>
+</div>
+
+<!-- ═══ SCREEN: DIRECTOR ═══ -->
+<div class="screen" id="screen-director">
+  <div class="container">
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="dTab('overview',this)">Overview</button>
+      <button class="tab-btn" onclick="dTab('families',this)">All Families</button>
+      <button class="tab-btn" onclick="dTab('reports',this)">Reports</button>
+      <button class="tab-btn" onclick="dTab('leaderboard',this)">Leaderboard</button>
+      <button class="tab-btn" onclick="dTab('staff-view',this)">Staff View</button>
+      <button class="tab-btn" onclick="dTab('announcements',this)">Announcements</button>
+      <button class="tab-btn" onclick="dTab('goals',this)">Grade Goals</button>
+      <button class="tab-btn" onclick="dTab('guide',this)">Program Guide</button>
+    </div>
+    <div class="tab-panel active" id="dt-overview"></div>
+    <div class="tab-panel" id="dt-families"></div>
+    <div class="tab-panel" id="dt-reports"></div>
+    <div class="tab-panel" id="dt-leaderboard"></div>
+    <div class="tab-panel" id="dt-staff-view"></div>
+    <div class="tab-panel" id="dt-announcements"></div>
+    <div class="tab-panel" id="dt-goals"></div>
+    <div class="tab-panel" id="dt-guide"></div>
+  </div>
+</div>
+
+<!-- ═══ SCREEN: ADMIN ═══ -->
+<div class="screen" id="screen-admin">
+  <div class="container">
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="aTab('dashboard',this)">Dashboard</button>
+      <button class="tab-btn" onclick="aTab('staff-mgmt',this)">Staff Management</button>
+      <button class="tab-btn" onclick="aTab('announcements',this)">Announcements</button>
+      <button class="tab-btn" onclick="aTab('settings',this)">Program Settings</button>
+      <button class="tab-btn" onclick="aTab('permissions',this)">Roles &amp; Permissions</button>
+      <button class="tab-btn" onclick="aTab('goals',this)">Grade Goals</button>
+    </div>
+    <div class="tab-panel active" id="at-dashboard"></div>
+    <div class="tab-panel" id="at-staff-mgmt"></div>
+    <div class="tab-panel" id="at-announcements"></div>
+    <div class="tab-panel" id="at-settings"></div>
+    <div class="tab-panel" id="at-permissions"></div>
+    <div class="tab-panel" id="at-goals"></div>
+  </div>
+</div>
+
+<!-- ═══ SCREEN: SUPER ADMIN ═══ -->
+<div class="screen" id="screen-super">
+  <div class="container">
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="saTab('system',this)">System Overview</button>
+      <button class="tab-btn" onclick="saTab('users',this)">All Users</button>
+      <button class="tab-btn" onclick="saTab('data',this)">Data Management</button>
+      <button class="tab-btn" onclick="saTab('audit',this)">Audit Log</button>
+      <button class="tab-btn" onclick="saTab('passcodes',this)">Passcodes</button>
+      <button class="tab-btn" onclick="saTab('goals',this)">Grade Goals</button>
+    </div>
+    <div class="tab-panel active" id="sat-system"></div>
+    <div class="tab-panel" id="sat-users"></div>
+    <div class="tab-panel" id="sat-data"></div>
+    <div class="tab-panel" id="sat-audit"></div>
+    <div class="tab-panel" id="sat-passcodes"></div>
+    <div class="tab-panel" id="sat-goals"></div>
+  </div>
+</div>
+
+<!-- ═══ MODALS ═══ -->
+
+<!-- Auth Modal -->
+<div class="modal-overlay" id="modal-auth">
+  <div class="modal">
+    <div class="modal-title" id="auth-title">🔐 Staff Access</div>
+    <div class="modal-sub" id="auth-sub">Enter your name and passcode.</div>
+    <div class="field"><label>Your Name</label>
+      <input type="text" id="auth-name" placeholder="e.g. Ms. Johnson">
+    </div>
+    <div class="field"><label>Passcode</label>
+      <input type="password" id="auth-pass" placeholder="Enter passcode"
+        onkeydown="if(event.key==='Enter')checkAuth()">
+      <div id="auth-err" style="display:none;font-size:11px;color:var(--coral);margin-top:3px">Incorrect passcode.</div>
+    </div>
+    <div id="auth-hint" style="font-size:10px;color:var(--muted);margin-bottom:2px"></div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('modal-auth');showScreen('welcome')">Cancel</button>
+      <button class="btn btn-primary" id="auth-btn" onclick="checkAuth()">Enter →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Log Progress Modal -->
+<div class="modal-overlay" id="modal-log">
+  <div class="modal">
+    <div class="modal-title">📝 Log Weekly Progress</div>
+    <div class="modal-sub" id="log-sub">for Child</div>
+    <div class="field"><label>Program Week</label>
+      <select id="log-week">
+        <option value="1">Week 1 (June 2–6)</option><option value="2">Week 2 (June 9–13)</option>
+        <option value="3">Week 3 (June 16–20)</option><option value="4">Week 4 (June 23–27)</option>
+        <option value="5">Week 5 (June 30 – July 4)</option><option value="6">Week 6 (July 7–11)</option>
+        <option value="7">Week 7 (July 14–18)</option><option value="8">Week 8 (July 28 – Aug 1)</option>
+      </select>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Minutes Logged</label><input type="number" id="log-min" placeholder="e.g. 120" min="0"></div>
+      <div class="field"><label>Skills Completed</label><input type="number" id="log-sk" placeholder="e.g. 4" min="0"></div>
+    </div>
+    <div class="field"><label>Energy Points</label><input type="number" id="log-ep" placeholder="e.g. 2400" min="0"></div>
+    <div class="field"><label>Notes <span style="color:var(--muted);font-size:10px">(optional)</span></label>
+      <textarea id="log-nt" placeholder="Struggles, wins, or questions?"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('modal-log')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitLog()">Save ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Child Modal -->
+<div class="modal-overlay" id="modal-child">
+  <div class="modal">
+    <div class="modal-title">👦 Add a Child</div>
+    <div class="modal-sub">Add another child to your family.</div>
+    <div class="field"><label>Child's First Name</label><input type="text" id="ac-name" placeholder="e.g. Sofia"></div>
+    <div class="field"><label>Grade (Fall 2026)</label>
+      <select id="ac-grade"><option value="">Select grade</option>
+        <option>K</option><option>1st</option><option>2nd</option><option>3rd</option><option>4th</option>
+        <option>5th</option><option>6th</option><option>7th</option><option>8th</option>
+        <option>9th</option><option>10th</option><option>11th</option><option>12th</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('modal-child')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveChild()">Add ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Staff Modal -->
+<div class="modal-overlay" id="modal-staff">
+  <div class="modal">
+    <div class="modal-title">🧑‍🏫 Add Staff Member</div>
+    <div class="modal-sub">New staff can sign in with the staff passcode.</div>
+    <div class="field-row">
+      <div class="field"><label>Full Name</label><input type="text" id="ns-name" placeholder="e.g. Ms. Davis"></div>
+      <div class="field"><label>Role</label>
+        <select id="ns-role">
+          <option value="staff">Staff / Counselor</option>
+          <option value="director">Director</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+    </div>
+    <div class="field"><label>Email</label><input type="email" id="ns-email" placeholder="staff@reactwylie.org"></div>
+    <div class="field"><label>Assign Families <span style="color:var(--muted);font-size:10px">(staff only)</span></label>
+      <div id="ns-family-checkboxes" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('modal-staff')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveStaff()">Add Staff ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- Announcement Modal -->
+<div class="modal-overlay" id="modal-ann">
+  <div class="modal">
+    <div class="modal-title">📢 Post Announcement</div>
+    <div class="modal-sub">Visible to all selected audiences.</div>
+    <div class="field"><label>Title</label><input type="text" id="ann-title" placeholder="e.g. Week 4 Check-In Reminder"></div>
+    <div class="field"><label>Message</label><textarea id="ann-body" placeholder="Write your message here..."></textarea></div>
+    <div class="field"><label>Audience</label>
+      <select id="ann-audience">
+        <option value="all">Everyone (All roles)</option>
+        <option value="parents">Parents only</option>
+        <option value="staff">Staff only</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('modal-ann')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveAnn()">Post ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- Message Modal -->
+<div class="modal-overlay" id="modal-msg">
+  <div class="modal">
+    <div class="modal-title">💬 Send Message</div>
+    <div class="modal-sub" id="msg-sub">To: Family</div>
+    <div class="field"><label>Message</label>
+      <textarea id="msg-body" placeholder="Write your message..." style="min-height:90px"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('modal-msg')">Cancel</button>
+      <button class="btn btn-primary" onclick="sendMsg()">Send ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- Passcode Modal -->
+<div class="modal-overlay" id="modal-passcode">
+  <div class="modal">
+    <div class="modal-title">🔑 Change Passcode</div>
+    <div class="modal-sub" id="pc-sub">For: Staff</div>
+    <div class="field"><label>New Passcode</label>
+      <input type="text" id="pc-new" placeholder="Enter new passcode">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('modal-passcode')">Cancel</button>
+      <button class="btn btn-pink" onclick="savePasscode()">Update ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toasts -->
+<div class="toast-wrap" id="toasts"></div>
+
+
+<div id="offline-banner">📶 You're offline — data is saved locally</div>
+<div id="install-bar">
+  <p>📲 <strong>Install REACT-Wylie Tracker</strong> — use it like an app on your phone or desktop</p>
+  <div class="ib-btns">
+    <button class="btn btn-secondary btn-sm" onclick="dismissInstall()">Not now</button>
+    <button class="btn btn-primary btn-sm" onclick="installApp()">Install App</button>
+  </div>
+</div>
+</div><!-- /app -->
+<script>
+// ══════════════════════════════════════════════
+//  DATA STORE
+// ══════════════════════════════════════════════
+const KEY='rw_v4';
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||init()}catch(e){return init()}}
+function save(){localStorage.setItem(KEY,JSON.stringify(DB))}
+function init(){
+  return{
+    families:[],logs:[],staff:[],announcements:[],messages:[],audit:[],
+    settings:{programName:'REACT-Wylie Summer 2026',startDate:'June 2',endDate:'August 1'},
+    passcodes:{staff:'staff2026',director:'director2026',admin:'admin2026',super:'super2026'},
+    nid:1
+  };
+}
+let DB=load();
+let CUR={role:null,name:null,famId:null}; // current session
+let logTarget=null, msgTarget=null, pcTarget=null, authRole=null;
+
+// ══════════════════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════════════════
+function v(id){return document.getElementById(id)?.value.trim()||''}
+function show(id){const e=document.getElementById(id);if(e)e.style.display=''}
+function hide(id){const e=document.getElementById(id);if(e)e.style.display='none'}
+function openModal(id){document.getElementById(id)?.classList.add('open')}
+function closeModal(id){document.getElementById(id)?.classList.remove('open')}
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+id)?.classList.add('active');
+}
+function gradeTag(g){
+  if(!g)return'gtag-k2';
+  const n=parseInt(g)||0;
+  if(g==='K'||n<=2)return'gtag-k2';
+  if(n<=5)return'gtag-35'; if(n<=8)return'gtag-68'; return'gtag-912';
+}
+const bColors={'gtag-k2':'var(--teal)','gtag-35':'var(--gold)','gtag-68':'var(--coral)','gtag-912':'var(--lav)'};
+function bTargets(g){
+  const t=gradeTag(g);
+  if(t==='gtag-k2')return{min:90,pts:2000,skills:3};
+  if(t==='gtag-35')return{min:120,pts:5000,skills:5};
+  if(t==='gtag-68')return{min:150,pts:8000,skills:8};
+  return{min:200,pts:15000,skills:10};
+}
+function cLogs(fid,ci){return DB.logs.filter(l=>l.fid===fid&&l.ci===ci)}
+function cTotals(fid,ci){
+  const ls=cLogs(fid,ci);
+  return{
+    minutes:ls.reduce((s,l)=>s+(l.minutes||0),0),
+    skills:ls.reduce((s,l)=>s+(l.skills||0),0),
+    energy:ls.reduce((s,l)=>s+(l.energy||0),0),
+    weeks:new Set(ls.map(l=>l.week)).size
+  };
+}
+function cStatus(fid,ci,g){
+  const t=cTotals(fid,ci),tgt=bTargets(g);
+  if(t.weeks===0)return{cls:'sp-none',label:'Not started'};
+  const avg=t.minutes/t.weeks;
+  if(avg>=tgt.min)return{cls:'sp-good',label:'On Track'};
+  if(avg>=tgt.min*.6)return{cls:'sp-warn',label:'Needs Attention'};
+  return{cls:'sp-danger',label:'Behind'};
+}
+function ring(pct,col,sz=40){
+  const r=sz/2-3.5,c=2*Math.PI*r,f=Math.min(pct,100)/100*c;
+  return`<svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" class="prog-ring">
+    <circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="3"/>
+    <circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="${col}" stroke-width="3"
+      stroke-dasharray="${f.toFixed(1)} ${c.toFixed(1)}" stroke-linecap="round"
+      transform="rotate(-90 ${sz/2} ${sz/2})"/>
+    <text x="${sz/2}" y="${sz/2+3.5}" text-anchor="middle" fill="${col}" font-size="8"
+      font-family="Syne" font-weight="800">${Math.round(pct)}%</text></svg>`;
+}
+function gtag(g){return`<span class="gtag ${gradeTag(g)}">${g||'—'}</span>`}
+function roleColor(r){
+  return{parent:'var(--teal)',staff:'var(--sky)',director:'var(--gold)',admin:'var(--lav)',super:'var(--pink)'}[r]||'var(--muted)';
+}
+function rolePillClass(r){
+  return{parent:'rp-parent',staff:'rp-staff',director:'rp-director',admin:'rp-admin',super:'rp-super'}[r]||'';
+}
+function roleLabel(r){
+  return{parent:'Parent',staff:'Staff',director:'Director',admin:'Admin',super:'Super Admin'}[r]||r;
+}
+const AVATARS=[
+  ['rgba(0,212,170,.22)','var(--teal)'],['rgba(255,184,48,.22)','var(--gold)'],
+  ['rgba(255,107,107,.22)','var(--coral)'],['rgba(167,139,250,.22)','var(--lav)'],
+  ['rgba(56,189,248,.22)','var(--sky)'],['rgba(244,114,182,.22)','var(--pink)'],
+];
+function logAudit(action,detail){
+  DB.audit.unshift({id:'a'+DB.nid++,role:CUR.role,user:CUR.name||'unknown',action,detail,at:new Date().toISOString()});
+  if(DB.audit.length>200)DB.audit=DB.audit.slice(0,200);
+}
+function toast(msg,type='success'){
+  const w=document.getElementById('toasts');
+  const t=document.createElement('div');
+  t.className=`toast t-${type}`;
+  t.innerHTML=`<span>${type==='success'?'✓':type==='info'?'ℹ':'⚠'}</span> ${msg}`;
+  w.appendChild(t);
+  setTimeout(()=>{t.style.transition='opacity .4s';t.style.opacity='0';setTimeout(()=>t.remove(),400)},3200);
+}
+
+// ══════════════════════════════════════════════
+//  AUTH / NAVIGATION
+// ══════════════════════════════════════════════
+function enterAs(role){
+  authRole=role;
+  if(role==='parent'){
+    CUR.role='parent';CUR.name='Parent';
+    setHeaderRole('parent','Parent');
+    showScreen('parent');
+    renderParentScreen();
+    return;
+  }
+  // Staff / Director / Admin / Super need passcode
+  const labels={staff:'🧑‍🏫 Staff / Counselor Access',director:'📋 Director Access',admin:'🛡️ Admin Access',super:'⚙️ Super Admin Access'};
+  const hints={staff:`Default: <strong style="color:var(--sky)">${DB.passcodes.staff}</strong>`,
+               director:`Default: <strong style="color:var(--gold)">${DB.passcodes.director}</strong>`,
+               admin:`Default: <strong style="color:var(--lav)">${DB.passcodes.admin}</strong>`,
+               super:`Default: <strong style="color:var(--pink)">${DB.passcodes.super}</strong>`};
+  document.getElementById('auth-title').textContent=labels[role]||'Access';
+  document.getElementById('auth-hint').innerHTML=hints[role]||'';
+  document.getElementById('auth-err').style.display='none';
+  document.getElementById('auth-name').value='';
+  document.getElementById('auth-pass').value='';
+  openModal('modal-auth');
+}
+
+function checkAuth(){
+  const name=v('auth-name'),pass=v('auth-pass');
+  if(!name){toast('Please enter your name.','error');return;}
+  if(pass!==DB.passcodes[authRole]){
+    document.getElementById('auth-err').style.display='block';return;
+  }
+  closeModal('modal-auth');
+  CUR.role=authRole;CUR.name=name;
+  setHeaderRole(authRole,name);
+  logAudit('LOGIN',`${name} signed in as ${roleLabel(authRole)}`);
+  save();
+  showScreen(authRole==='super'?'super':authRole);
+  if(authRole==='staff')renderStaffScreen();
+  if(authRole==='director')renderDirectorScreen();
+  if(authRole==='admin')renderAdminScreen();
+  if(authRole==='super')renderSuperScreen();
+}
+
+function setHeaderRole(role,name){
+  const pill=document.getElementById('hdr-role-pill');
+  pill.className=`role-pill ${rolePillClass(role)}`;
+  pill.textContent=roleLabel(role);
+  pill.style.display='';
+  document.getElementById('hdr-username').textContent=name;
+  document.getElementById('hdr-username').style.display='';
+  document.getElementById('hdr-logout').style.display='';
+}
+
+function logout(){
+  logAudit('LOGOUT',`${CUR.name} signed out`);save();
+  CUR={role:null,name:null,famId:null};
+  document.getElementById('hdr-role-pill').style.display='none';
+  document.getElementById('hdr-username').style.display='none';
+  document.getElementById('hdr-logout').style.display='none';
+  showScreen('welcome');
+}
+
+// Tab helpers
+function switchTabs(prefix,id,btn){
+  document.querySelectorAll(`#screen-${prefix} .tab-btn`).forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll(`#screen-${prefix} .tab-panel`).forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(`${prefix.replace('screen-','').substring(0,2)}t-${id}`)?.classList.add('active');
+}
+function pTab(id,btn){
+  document.querySelectorAll('#screen-parent .tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('#screen-parent .tab-panel').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('pt-'+id)?.classList.add('active');
+  if(id==='progress')renderParentProgress();
+  if(id==='log')renderLogForms();
+  if(id==='badges')renderBadges();
+  if(id==='messages')renderParentMessages();
+  if(id==='goals')renderGradeGoals('pt-goals');
+  if(id==='guide')renderGuide('pt-guide');
+}
+function sTab(id,btn){
+  document.querySelectorAll('#screen-staff .tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('#screen-staff .tab-panel').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');document.getElementById('st-'+id)?.classList.add('active');
+  if(id==='my-families')renderStaffFamilies();
+  if(id==='checkins')renderStaffCheckins();
+  if(id==='messages')renderStaffMessages();
+  if(id==='announcements')renderAnnouncements('st-announcements','staff');
+  if(id==='goals')renderGradeGoals('st-goals');
+  if(id==='guide')renderGuide('st-guide');
+}
+function dTab(id,btn){
+  document.querySelectorAll('#screen-director .tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('#screen-director .tab-panel').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');document.getElementById('dt-'+id)?.classList.add('active');
+  if(id==='overview')renderDirOverview();
+  if(id==='families')renderDirFamilies();
+  if(id==='reports')renderDirReports();
+  if(id==='leaderboard')renderDirLeaderboard();
+  if(id==='staff-view')renderDirStaffView();
+  if(id==='announcements')renderAnnouncements('dt-announcements','director');
+  if(id==='goals')renderGradeGoals('dt-goals');
+  if(id==='guide')renderGuide('dt-guide');
+}
+function aTab(id,btn){
+  document.querySelectorAll('#screen-admin .tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('#screen-admin .tab-panel').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');document.getElementById('at-'+id)?.classList.add('active');
+  if(id==='dashboard')renderAdminDashboard();
+  if(id==='staff-mgmt')renderAdminStaff();
+  if(id==='announcements')renderAnnouncements('at-announcements','admin');
+  if(id==='settings')renderAdminSettings();
+  if(id==='permissions')renderPermissions();
+  if(id==='goals')renderGradeGoals('at-goals');
+}
+function saTab(id,btn){
+  document.querySelectorAll('#screen-super .tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('#screen-super .tab-panel').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');document.getElementById('sat-'+id)?.classList.add('active');
+  if(id==='system')renderSuperSystem();
+  if(id==='users')renderSuperUsers();
+  if(id==='data')renderSuperData();
+  if(id==='audit')renderSuperAudit();
+  if(id==='passcodes')renderSuperPasscodes();
+  if(id==='goals')renderGradeGoals('sat-goals');
+}
+
+// ══════════════════════════════════════════════
+//  PARENT SCREEN
+// ══════════════════════════════════════════════
+function renderParentScreen(){
+  if(DB.families.length===0){buildSetup();return;}
+  if(!CUR.famId){buildPicker();return;}
+  buildDash();
+}
+function buildSetup(){
+  hide('parent-picker');hide('parent-dash');show('parent-setup');
+  document.getElementById('parent-setup').innerHTML=`
+    <div class="page-title">Create Your Family Profile 👋</div>
+    <div class="page-sub">Set up once, log all summer long.</div>
+    <div class="card" style="max-width:520px">
+      <div class="card-title"><span>🏠</span> Your Info</div>
+      <div class="field-row">
+        <div class="field"><label>Your Full Name</label><input type="text" id="p-pname" placeholder="e.g. Maria Torres"></div>
+        <div class="field"><label>Family Last Name</label><input type="text" id="p-fname" placeholder="e.g. Torres"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Email</label><input type="email" id="p-email" placeholder="maria@email.com"></div>
+        <div class="field"><label>Phone <span style="color:var(--muted);font-size:9px">(optional)</span></label><input type="tel" id="p-phone" placeholder="(972) 555-0100"></div>
+      </div>
+      <div class="divider"></div>
+      <div class="card-title"><span>👦</span> Your Children</div>
+      <div class="field">
+        <label>Children in the summer program</label>
+        <div class="children-inputs" id="setup-ch">
+          <div class="child-input-row">
+            <input type="text" placeholder="Child's first name">
+            <select><option value="">Grade</option><option>K</option><option>1st</option><option>2nd</option><option>3rd</option><option>4th</option><option>5th</option><option>6th</option><option>7th</option><option>8th</option><option>9th</option><option>10th</option><option>11th</option><option>12th</option></select>
+            <button class="remove-row-btn" onclick="rmChildRow(this)">×</button>
+          </div>
+        </div>
+        <button class="add-row-link" onclick="addChildRowTo('setup-ch')">+ Add another child</button>
+      </div>
+      <button class="btn btn-primary btn-block" onclick="createFamily()" style="margin-top:6px">Create Family Profile ✓</button>
+    </div>`;
+}
+function buildPicker(){
+  hide('parent-setup');hide('parent-dash');show('parent-picker');
+  let html=`<div class="page-title">Welcome Back!</div><div class="page-sub">Select your family or register a new one.</div>`;
+  DB.families.forEach(f=>{
+    html+=`<div class="family-summary" style="cursor:pointer" onclick="selectFam(${f.id})">
+      <div class="fam-header">
+        <div class="fam-left">
+          <div class="fam-avatar" style="background:${f.abg};color:${f.afg}">${f.name[0]}</div>
+          <div><div class="fam-name">${f.name} Family</div>
+          <div class="fam-meta">${f.parentName} · ${f.children.length} child${f.children.length!==1?'ren':''}</div></div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="event.stopPropagation();selectFam(${f.id})">Select →</button>
+      </div></div>`;
+  });
+  html+=`<button class="btn btn-secondary" onclick="buildSetup()" style="margin-top:8px">+ Register New Family</button>`;
+  document.getElementById('parent-picker').innerHTML=html;
+}
+function selectFam(id){CUR.famId=id;buildDash();}
+function buildDash(){
+  hide('parent-setup');hide('parent-picker');show('parent-dash');
+  renderParentProgress();renderLogForms();renderBadges();
+  renderGradeGoals('pt-goals');renderGuide('pt-guide');renderParentMessages();
+}
+function createFamily(){
+  const pn=v('p-pname'),fn=v('p-fname'),em=v('p-email'),ph=v('p-phone');
+  if(!pn||!fn){toast('Enter your name and family name.','error');return;}
+  const rows=document.querySelectorAll('#setup-ch .child-input-row');
+  const children=[];
+  rows.forEach(r=>{
+    const n=r.querySelector('input').value.trim(),g=r.querySelector('select').value;
+    if(n)children.push({name:n,grade:g||'K'});
+  });
+  if(!children.length){toast('Add at least one child.','error');return;}
+  const pal=AVATARS[DB.families.length%AVATARS.length];
+  const f={id:DB.nid++,name:fn,parentName:pn,email:em,phone:ph,children,
+    abg:pal[0],afg:pal[1],assignedStaff:null,createdAt:new Date().toISOString()};
+  DB.families.push(f);
+  logAudit('FAMILY_CREATED',`${fn} family registered by ${pn}`);
+  save();CUR.famId=f.id;buildDash();
+  toast(`Welcome, ${pn}! Family profile created. 🎉`,'success');
+}
+
+// ── PARENT PROGRESS ──
+function renderParentProgress(){
+  const fam=DB.families.find(f=>f.id===CUR.famId);if(!fam)return;
+  let totMin=0,totSk=0,totEp=0,wks=new Set();
+  fam.children.forEach((_,i)=>{const t=cTotals(fam.id,i);totMin+=t.minutes;totSk+=t.skills;totEp+=t.energy;cLogs(fam.id,i).forEach(l=>wks.add(l.week));});
+  // Announcements for parents
+  const anns=DB.announcements.filter(a=>a.audience==='all'||a.audience==='parents');
+  let annHtml=anns.length?anns.slice(0,3).map(a=>`<div class="announcement">
+    <div class="ann-header"><div class="ann-title">${a.title}</div><div class="ann-date">${new Date(a.at).toLocaleDateString()}</div></div>
+    <span class="ann-tag at-all">📢 Program Update</span><div class="ann-body">${a.body}</div></div>`).join(''):'';
+
+  let html=annHtml+`<div class="stat-grid">
+    <div class="stat-tile st-teal"><div class="stat-label">Total Minutes</div><div class="stat-num">${totMin.toLocaleString()}</div><div class="stat-hint">all children</div></div>
+    <div class="stat-tile st-gold"><div class="stat-label">Skills Mastered</div><div class="stat-num">${totSk}</div><div class="stat-hint">completed</div></div>
+    <div class="stat-tile st-lav"><div class="stat-label">Energy Points</div><div class="stat-num">${totEp.toLocaleString()}</div><div class="stat-hint">total</div></div>
+    <div class="stat-tile st-coral"><div class="stat-label">Weeks Active</div><div class="stat-num">${wks.size}<span style="font-size:13px">/8</span></div><div class="stat-hint">with entries</div></div>
+  </div>
+  <div class="sec-header"><div class="sec-title">Your Children</div>
+    <button class="btn btn-secondary btn-sm" onclick="openModal('modal-child')">+ Add Child</button>
+  </div>`;
+
+  fam.children.forEach((ch,i)=>{
+    const t=cTotals(fam.id,i),tgt=bTargets(ch.grade),st=cStatus(fam.id,i,ch.grade);
+    const tag=gradeTag(ch.grade),col=bColors[tag];
+    const pct=Math.min(100,(t.minutes/(tgt.min*8))*100);
+    const logs=cLogs(fam.id,i);
+    const logHtml=logs.slice().reverse().slice(0,5).map(l=>`
+      <div class="log-entry">
+        <span class="log-week">Wk ${l.week}</span>
+        <span class="log-val">${l.minutes}<span> min</span></span>
+        <span class="log-val">${l.skills}<span> skills</span></span>
+        <span class="log-val">${l.energy.toLocaleString()}<span> pts</span></span>
+        <button class="delete-log" onclick="delLog('${l.id}')">🗑</button>
+      </div>`).join('');
+    html+=`<div class="family-summary" id="cc-${fam.id}-${i}">
+      <div class="fam-header" onclick="document.getElementById('cc-${fam.id}-${i}').classList.toggle('fam-open')">
+        <div class="fam-left">
+          <div class="fam-avatar" style="background:${fam.abg};color:${fam.afg};font-size:14px">${ch.name[0]}</div>
+          <div><div class="fam-name">${ch.name}</div>
+          <div class="fam-meta">${gtag(ch.grade)} &nbsp;·&nbsp; <span class="status-pill ${st.cls}">${st.label}</span></div></div>
+        </div>
+        <div class="fam-right">${ring(pct,col)}<span class="fam-chevron">▾</span></div>
+      </div>
+      <div class="fam-body">
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:11px;text-align:center">
+          <div><div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px">Minutes</div>
+            <div style="font-family:'Syne',sans-serif;font-size:19px;font-weight:800;color:var(--teal)">${t.minutes.toLocaleString()}</div>
+            <div style="font-size:9px;color:var(--muted)">goal ${tgt.min*8}</div></div>
+          <div><div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px">Skills</div>
+            <div style="font-family:'Syne',sans-serif;font-size:19px;font-weight:800;color:var(--gold)">${t.skills}</div>
+            <div style="font-size:9px;color:var(--muted)">goal ${tgt.skills*2}</div></div>
+          <div><div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px">Energy Pts</div>
+            <div style="font-family:'Syne',sans-serif;font-size:19px;font-weight:800;color:var(--lav)">${t.energy.toLocaleString()}</div>
+            <div style="font-size:9px;color:var(--muted)">goal ${(tgt.pts*2).toLocaleString()}</div></div>
+        </div>
+        <div style="margin-bottom:11px"><div style="font-size:9px;color:var(--muted);margin-bottom:2px">Minutes progress (8-week goal)</div>
+          <div class="mini-bar" style="height:6px"><div class="mini-fill" style="width:${pct}%;background:${col}"></div></div></div>
+        ${logs.length?`<div style="font-size:9px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:5px">Recent Entries</div>
+          <div class="log-history">${logHtml}</div>`:'<div style="font-size:11px;color:var(--muted);text-align:center;padding:9px 0">No entries yet — log your first week!</div>'}
+        <div style="margin-top:9px"><button class="btn btn-primary btn-sm" onclick="openLogModal(${fam.id},${i},'${ch.name}')">+ Log Progress</button></div>
+      </div></div>`;
+  });
+  document.getElementById('pt-progress').innerHTML=html;
+}
+
+// ── LOG FORMS ──
+function renderLogForms(){
+  const fam=DB.families.find(f=>f.id===CUR.famId);
+  if(!fam){document.getElementById('pt-log').innerHTML='<div style="color:var(--muted);padding:20px 0">Add children to your family first.</div>';return;}
+  const wkOpts=[1,2,3,4,5,6,7,8].map(w=>`<option value="${w}">Week ${w}</option>`).join('');
+  let html=`<div class="page-title">Log Weekly Progress</div><div class="page-sub">Submit progress for each child. You can log multiple entries per week.</div>`;
+  fam.children.forEach((ch,i)=>{
+    const t=cTotals(fam.id,i),col=bColors[gradeTag(ch.grade)];
+    html+=`<div class="card" style="margin-bottom:11px">
+      <div class="card-title"><span>✏️</span> ${ch.name} ${gtag(ch.grade)}</div>
+      <div class="field-row">
+        <div class="field"><label>Program Week</label><select id="lf-wk-${i}">${wkOpts}</select></div>
+        <div class="field"><label>Minutes Logged</label><input type="number" id="lf-mn-${i}" placeholder="e.g. 120" min="0"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Skills Completed</label><input type="number" id="lf-sk-${i}" placeholder="e.g. 4" min="0"></div>
+        <div class="field"><label>Energy Points</label><input type="number" id="lf-ep-${i}" placeholder="e.g. 2400" min="0"></div>
+      </div>
+      <div class="field"><label>Notes <span style="color:var(--muted);font-size:9px">(optional)</span></label>
+        <textarea id="lf-nt-${i}" placeholder="Struggles, wins, or questions?"></textarea></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:7px">
+        <span style="font-size:11px;color:var(--muted)">Total: <strong style="color:${col}">${t.minutes} min</strong> · ${t.skills} skills · ${t.energy.toLocaleString()} pts</span>
+        <button class="btn btn-primary btn-sm" onclick="submitInline(${i})">Save ✓</button>
+      </div></div>`;
+  });
+  document.getElementById('pt-log').innerHTML=html;
+}
+function submitInline(i){
+  const fam=DB.families.find(f=>f.id===CUR.famId);if(!fam)return;
+  const wk=+v(`lf-wk-${i}`)||1,mn=+v(`lf-mn-${i}`)||0,sk=+v(`lf-sk-${i}`)||0,ep=+v(`lf-ep-${i}`)||0,nt=v(`lf-nt-${i}`);
+  if(!mn&&!sk&&!ep){toast('Enter at least one value.','error');return;}
+  DB.logs.push({id:'l'+DB.nid++,fid:fam.id,ci:i,week:wk,minutes:mn,skills:sk,energy:ep,notes:nt,at:new Date().toISOString()});
+  logAudit('LOG_ENTRY',`${fam.children[i].name} – Wk${wk}: ${mn} min, ${sk} skills, ${ep} pts`);
+  save();
+  ['mn','sk','ep','nt'].forEach(k=>{const el=document.getElementById(`lf-${k}-${i}`);if(el)el.value='';});
+  renderLogForms();renderParentProgress();renderBadges();
+  toast(`Progress saved for ${fam.children[i].name}! ✓`,'success');
+}
+function openLogModal(fid,ci,name){
+  logTarget={fid:+fid,ci};
+  document.getElementById('log-sub').textContent='for '+name;
+  openModal('modal-log');
+}
+function submitLog(){
+  if(!logTarget)return;
+  const{fid,ci}=logTarget;
+  const wk=+v('log-week')||1,mn=+v('log-min')||0,sk=+v('log-sk')||0,ep=+v('log-ep')||0,nt=v('log-nt');
+  if(!mn&&!sk&&!ep){toast('Enter at least one value.','error');return;}
+  DB.logs.push({id:'l'+DB.nid++,fid,ci,week:wk,minutes:mn,skills:sk,energy:ep,notes:nt,at:new Date().toISOString()});
+  const fam=DB.families.find(f=>f.id===fid);
+  logAudit('LOG_ENTRY',`${fam?.children[ci]?.name} – Wk${wk}: ${mn} min`);
+  save();closeModal('modal-log');
+  renderParentProgress();renderBadges();renderLogForms();
+  toast(`Logged for ${fam?.children[ci]?.name||'child'}! ✓`,'success');
+}
+function delLog(lid){
+  DB.logs=DB.logs.filter(l=>l.id!==lid);logAudit('LOG_DELETED',`Log entry ${lid} removed`);save();
+  renderParentProgress();renderBadges();renderLogForms();toast('Entry deleted.','success');
+}
+function saveChild(){
+  const n=v('ac-name'),g=v('ac-grade');
+  if(!n||!g){toast('Enter name and grade.','error');return;}
+  const fam=DB.families.find(f=>f.id===CUR.famId);if(!fam)return;
+  fam.children.push({name:n,grade:g});save();closeModal('modal-child');
+  renderParentProgress();renderLogForms();toast(`${n} added! 👦`,'success');
+}
+
+// ── BADGES ──
+const BADGES=[
+  {icon:'🚀',name:'Launched',desc:'Log your first 150 total minutes.',check:t=>t.minutes>=150},
+  {icon:'🏆',name:'Halfway Hero',desc:'Reach 600 total minutes.',check:t=>t.minutes>=600},
+  {icon:'⚡',name:'Unstoppable',desc:'Master 15+ skills across all children.',check:t=>t.skills>=15},
+  {icon:'🎓',name:'Summer Scholar',desc:'Log 1,200+ minutes — full program goal!',check:t=>t.minutes>=1200},
+];
+function renderBadges(){
+  const fam=DB.families.find(f=>f.id===CUR.famId);
+  if(!fam){document.getElementById('pt-badges').innerHTML='';return;}
+  let totMin=0,totSk=0;
+  fam.children.forEach((_,i)=>{const t=cTotals(fam.id,i);totMin+=t.minutes;totSk+=t.skills;});
+  const tot={minutes:totMin,skills:totSk};
+  document.getElementById('pt-badges').innerHTML=`<div class="page-title">Milestone Badges</div>
+    <div class="page-sub">Earn all 4 to become a Summer Scholar!</div>`+
+  BADGES.map(b=>{const e=b.check(tot);return`
+    <div class="badge-row" style="${e?'border:1px solid rgba(34,197,94,.3);':''}">
+      <div class="badge-icon">${b.icon}</div>
+      <div class="badge-info"><b>${b.name}</b><small>${b.desc}</small></div>
+      ${e?'<div class="badge-earned">✓ Earned!</div>':'<div class="badge-locked">Locked</div>'}
+    </div>`}).join('');
+}
+
+// ── PARENT MESSAGES ──
+function renderParentMessages(){
+  const fam=DB.families.find(f=>f.id===CUR.famId);
+  if(!fam){document.getElementById('pt-messages').innerHTML='';return;}
+  const msgs=DB.messages.filter(m=>m.famId===fam.id).slice().reverse();
+  const threads=msgs.slice(0,8).map(m=>`
+    <div class="msg-bubble ${m.fromRole==='parent'?'outgoing':'incoming'}">
+      <div>${m.body}</div>
+      <div class="msg-meta">${roleLabel(m.fromRole)} · ${new Date(m.at).toLocaleDateString()}</div>
+    </div>`).join('');
+  document.getElementById('pt-messages').innerHTML=`<div class="page-title">Messages</div>
+    <div class="page-sub">Messages from your assigned staff member.</div>
+    <div class="card">
+      <div class="msg-thread">${threads||'<div style="color:var(--muted);font-size:12px;padding:10px 0">No messages yet.</div>'}</div>
+      <div class="divider"></div>
+      <div class="field"><label>Send a message to your staff member</label>
+        <textarea id="parent-msg-body" placeholder="Type your message..."></textarea></div>
+      <button class="btn btn-primary btn-sm" onclick="parentSendMsg()">Send ✓</button>
+    </div>`;
+}
+function parentSendMsg(){
+  const fam=DB.families.find(f=>f.id===CUR.famId);if(!fam)return;
+  const body=v('parent-msg-body');if(!body){toast('Write a message first.','error');return;}
+  DB.messages.push({id:'m'+DB.nid++,famId:fam.id,fromRole:'parent',fromName:fam.parentName,body,at:new Date().toISOString()});
+  logAudit('MESSAGE_SENT',`${fam.parentName} sent message`);save();
+  renderParentMessages();toast('Message sent! ✓','success');
+}
+
+// ══════════════════════════════════════════════
+//  STAFF SCREEN
+// ══════════════════════════════════════════════
+function renderStaffScreen(){renderStaffFamilies();}
+function getAssignedFamilies(){
+  const me=DB.staff.find(s=>s.name===CUR.name);
+  if(!me||!me.families||me.families.length===0)return DB.families; // show all if unassigned
+  return DB.families.filter(f=>me.families.includes(f.id));
+}
+function renderStaffFamilies(){
+  const fams=getAssignedFamilies();
+  let html=`<div class="page-title">My Assigned Families</div>
+    <div class="page-sub">${fams.length} families assigned to you.</div>`;
+  if(!fams.length){html+='<div class="empty-state"><p>No families assigned yet. Contact your director.</p></div>';}
+  fams.forEach(f=>{
+    let fMin=0,fSk=0,fEp=0;
+    f.children.forEach((_,i)=>{const t=cTotals(f.id,i);fMin+=t.minutes;fSk+=t.skills;fEp+=t.energy;});
+    const tgt=1200*f.children.length,pct=Math.min(100,(fMin/tgt)*100);
+    const childRows=f.children.map((ch,i)=>{
+      const t=cTotals(f.id,i),st=cStatus(f.id,i,ch.grade),tg=bTargets(ch.grade),col=bColors[gradeTag(ch.grade)];
+      return`<tr><td>${ch.name}</td><td>${gtag(ch.grade)}</td>
+        <td><div>${t.minutes}<span style="font-size:10px;color:var(--muted)">/${tg.min*8}</span>
+          <div class="mini-bar"><div class="mini-fill" style="width:${Math.min(100,(t.minutes/(tg.min*8))*100)}%;background:${col}"></div></div></div></td>
+        <td>${t.skills}</td><td>${t.energy.toLocaleString()}</td>
+        <td><span class="status-pill ${st.cls}">${st.label}</span></td></tr>`;
+    }).join('');
+    html+=`<div class="family-summary">
+      <div class="fam-header" onclick="this.closest('.family-summary').classList.toggle('fam-open')">
+        <div class="fam-left">
+          <div class="fam-avatar" style="background:${f.abg};color:${f.afg}">${f.name[0]}</div>
+          <div><div class="fam-name">${f.name} Family</div>
+          <div class="fam-meta">${f.parentName} · ${f.email||'no email'}</div></div>
+        </div>
+        <div class="fam-right">${ring(pct,f.afg)}
+          <button class="btn btn-secondary btn-sm" onclick="event.stopPropagation();openMsgModal(${f.id},'${f.name}')">💬 Message</button>
+          <span class="fam-chevron">▾</span></div>
+      </div>
+      <div class="fam-body">
+        <div style="overflow-x:auto"><table class="data-table">
+          <thead><tr><th>Child</th><th>Grade</th><th>Minutes</th><th>Skills</th><th>Energy Pts</th><th>Status</th></tr></thead>
+          <tbody>${childRows}</tbody></table></div>
+      </div></div>`;
+  });
+  document.getElementById('st-my-families').innerHTML=html;
+}
+function renderStaffCheckins(){
+  const fams=getAssignedFamilies();
+  let html=`<div class="page-title">Weekly Check-Ins</div>
+    <div class="page-sub">Track which families you've checked in with each week.</div>
+    <div class="card"><div style="overflow-x:auto"><table class="data-table">
+      <thead><tr><th>Family</th><th>Contact</th><th>W1</th><th>W2</th><th>W3</th><th>W4</th><th>W5</th><th>W6</th><th>W7</th><th>W8</th></tr></thead>
+      <tbody>`;
+  fams.forEach(f=>{
+    if(!f.checkins)f.checkins={};
+    html+=`<tr><td><strong>${f.name}</strong></td><td style="color:var(--muted)">${f.phone||f.email||'—'}</td>`;
+    for(let w=1;w<=8;w++){
+      const ck=f.checkins[w];
+      html+=`<td><button onclick="toggleCheckin(${f.id},${w})" style="background:${ck?'rgba(34,197,94,.18)':'rgba(255,255,255,.04)'};
+        border:1px solid ${ck?'rgba(34,197,94,.4)':'var(--border2)'};color:${ck?'var(--success)':'var(--muted)'};
+        border-radius:6px;padding:3px 8px;font-size:11px;cursor:pointer;font-weight:600">
+        ${ck?'✓':'—'}</button></td>`;
+    }
+    html+='</tr>';
+  });
+  html+=`</tbody></table></div></div>`;
+  document.getElementById('st-checkins').innerHTML=html;
+}
+function toggleCheckin(fid,week){
+  const f=DB.families.find(x=>x.id===fid);if(!f)return;
+  if(!f.checkins)f.checkins={};
+  f.checkins[week]=!f.checkins[week];
+  logAudit('CHECKIN',`${CUR.name} ${f.checkins[week]?'checked in':'unchecked'} ${f.name} Wk${week}`);
+  save();renderStaffCheckins();
+}
+function renderStaffMessages(){
+  const fams=getAssignedFamilies();
+  let html=`<div class="page-title">Family Messages</div><div class="page-sub">Conversations with your assigned families.</div>`;
+  fams.forEach(f=>{
+    const msgs=DB.messages.filter(m=>m.famId===f.id).slice(-4);
+    html+=`<div class="card" style="margin-bottom:11px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:13px">${f.name} Family</div>
+        <button class="btn btn-secondary btn-sm" onclick="openMsgModal(${f.id},'${f.name}')">+ Message</button>
+      </div>
+      <div class="msg-thread">${msgs.length?msgs.reverse().map(m=>`
+        <div class="msg-bubble ${m.fromRole==='parent'?'incoming':'outgoing'}">
+          <div>${m.body}</div>
+          <div class="msg-meta">${m.fromName} · ${new Date(m.at).toLocaleDateString()}</div>
+        </div>`).join(''):'<div style="color:var(--muted);font-size:11px">No messages yet.</div>'}</div>
+    </div>`;
+  });
+  document.getElementById('st-messages').innerHTML=html||'<div style="color:var(--muted)">No families assigned.</div>';
+}
+function openMsgModal(famId,famName){
+  msgTarget={famId};
+  document.getElementById('msg-sub').textContent=`To: ${famName} Family`;
+  document.getElementById('msg-body').value='';
+  openModal('modal-msg');
+}
+function sendMsg(){
+  if(!msgTarget)return;
+  const body=v('msg-body');if(!body){toast('Write a message.','error');return;}
+  DB.messages.push({id:'m'+DB.nid++,famId:msgTarget.famId,fromRole:CUR.role,fromName:CUR.name,body,at:new Date().toISOString()});
+  logAudit('MESSAGE_SENT',`${CUR.name} messaged family ${msgTarget.famId}`);save();closeModal('modal-msg');
+  if(CUR.role==='staff')renderStaffMessages();
+  toast('Message sent! ✓','success');
+}
+
+// ══════════════════════════════════════════════
+//  DIRECTOR SCREEN
+// ══════════════════════════════════════════════
+function renderDirectorScreen(){renderDirOverview();}
+function renderDirOverview(){
+  const fc=DB.families.length,cc=DB.families.reduce((s,f)=>s+f.children.length,0);
+  const totMin=DB.logs.reduce((s,l)=>s+(l.minutes||0),0),totEp=DB.logs.reduce((s,l)=>s+(l.energy||0),0);
+  const atRisk=[];DB.families.forEach(f=>f.children.forEach((ch,i)=>{
+    const st=cStatus(f.id,i,ch.grade);
+    if(st.cls==='sp-danger'||st.cls==='sp-none')atRisk.push({fName:f.name,cName:ch.name,grade:ch.grade,st});
+  }));
+  const allKids=[];DB.families.forEach(f=>f.children.forEach((ch,i)=>{
+    const t=cTotals(f.id,i);allKids.push({name:ch.name,fName:f.name,grade:ch.grade,...t});
+  }));allKids.sort((a,b)=>b.energy-a.energy);
+  const wkMap={};DB.logs.forEach(l=>{
+    if(!wkMap[l.week])wkMap[l.week]={n:0,min:0,sk:0,ep:0};
+    wkMap[l.week].n++;wkMap[l.week].min+=l.minutes||0;wkMap[l.week].sk+=l.skills||0;wkMap[l.week].ep+=l.energy||0;
+  });
+  const wks=Object.keys(wkMap).sort((a,b)=>+a-+b);
+  document.getElementById('dt-overview').innerHTML=`
+  <div class="stat-grid">
+    <div class="stat-tile st-teal"><div class="stat-label">Families</div><div class="stat-num">${fc}</div><div class="stat-hint">enrolled</div></div>
+    <div class="stat-tile st-gold"><div class="stat-label">Children</div><div class="stat-num">${cc}</div><div class="stat-hint">in program</div></div>
+    <div class="stat-tile st-coral"><div class="stat-label">At-Risk</div><div class="stat-num">${atRisk.length}</div><div class="stat-hint">need outreach</div></div>
+    <div class="stat-tile st-lav"><div class="stat-label">Total Minutes</div><div class="stat-num">${totMin.toLocaleString()}</div><div class="stat-hint">logged</div></div>
+    <div class="stat-tile st-green"><div class="stat-label">Energy Points</div><div class="stat-num">${totEp.toLocaleString()}</div><div class="stat-hint">all students</div></div>
+    <div class="stat-tile st-pink"><div class="stat-label">Staff Members</div><div class="stat-num">${DB.staff.length}</div><div class="stat-hint">active</div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:14px">
+    <div class="card"><div class="card-title"><span>⚠️</span> Needs Attention (${atRisk.length})</div>
+      ${atRisk.length?atRisk.slice(0,5).map(r=>`<div class="lb-row">
+        <div class="lb-info"><div class="lb-name">${r.cName} <span style="color:var(--muted);font-size:10px">(${r.fName})</span></div>
+        <div class="lb-meta">${gtag(r.grade)}</div></div>
+        <span class="status-pill ${r.st.cls}">${r.st.label}</span></div>`).join('')
+      :'<div style="font-size:11px;color:var(--success);padding:6px 0">✓ All on track!</div>'}
+    </div>
+    <div class="card"><div class="card-title"><span>🏆</span> Top Performers</div>
+      ${allKids.slice(0,5).map((c,i)=>`<div class="lb-row">
+        <div class="lb-rank ${['r1','r2','r3','',''][i]}">${i+1}</div>
+        <div class="lb-info"><div class="lb-name">${c.name}</div><div class="lb-meta">${gtag(c.grade)} · ${c.fName}</div></div>
+        <div class="lb-pts">${c.energy.toLocaleString()}</div></div>`).join('')||'<div style="color:var(--muted);font-size:11px">No data yet.</div>'}
+    </div>
+  </div>
+  <div class="card"><div class="card-title"><span>📊</span> Weekly Activity</div>
+    ${wks.length?`<div style="overflow-x:auto"><table class="week-map">
+      <thead><tr><th>Week</th><th>Entries</th><th>Total Min</th><th>Skills</th><th>Energy Pts</th></tr></thead>
+      <tbody>${wks.map((w,i)=>`<tr style="${i%2?'background:rgba(255,255,255,.01)':''}">
+        <td class="wm-week">Week ${w}</td><td>${wkMap[w].n}</td>
+        <td>${wkMap[w].min.toLocaleString()}</td><td>${wkMap[w].sk}</td><td>${wkMap[w].ep.toLocaleString()}</td>
+      </tr>`).join('')}</tbody></table></div>`:'<div style="font-size:11px;color:var(--muted)">No entries yet.</div>'}
+  </div>`;
+}
+function renderDirFamilies(){
+  const el=document.getElementById('dt-families');
+  if(!DB.families.length){el.innerHTML='<div class="empty-state"><p>No families registered yet.</p></div>';return;}
+  let html=`<div class="sec-header"><div class="sec-title">All Enrolled Families (${DB.families.length})</div>
+    <button class="btn btn-gold btn-sm" onclick="exportCSV()">⬇ Export CSV</button></div>`;
+  DB.families.forEach(f=>{
+    let fMin=0,fSk=0,fEp=0;
+    f.children.forEach((_,i)=>{const t=cTotals(f.id,i);fMin+=t.minutes;fSk+=t.skills;fEp+=t.energy;});
+    const tgt=1200*f.children.length,pct=Math.min(100,(fMin/(tgt||1))*100);
+    const assigned=DB.staff.find(s=>s.families&&s.families.includes(f.id));
+    const childRows=f.children.map((ch,i)=>{
+      const t=cTotals(f.id,i),st=cStatus(f.id,i,ch.grade),tg=bTargets(ch.grade),col=bColors[gradeTag(ch.grade)];
+      return`<tr><td>${ch.name}</td><td>${gtag(ch.grade)}</td>
+        <td><div style="min-width:60px">${t.minutes}<span style="color:var(--muted);font-size:10px">/${tg.min*8}</span>
+          <div class="mini-bar"><div class="mini-fill" style="width:${Math.min(100,(t.minutes/(tg.min*8))*100)}%;background:${col}"></div></div></div></td>
+        <td>${t.skills}</td><td>${t.energy.toLocaleString()}</td>
+        <td><span class="status-pill ${st.cls}">${st.label}</span></td></tr>`;
+    }).join('');
+    html+=`<div class="family-summary">
+      <div class="fam-header" onclick="this.closest('.family-summary').classList.toggle('fam-open')">
+        <div class="fam-left">
+          <div class="fam-avatar" style="background:${f.abg};color:${f.afg}">${f.name[0]}</div>
+          <div><div class="fam-name">${f.name} Family</div>
+          <div class="fam-meta">${f.parentName} · ${f.email||'—'} · Staff: ${assigned?assigned.name:'Unassigned'}</div></div>
+        </div>
+        <div class="fam-right">${ring(pct,f.afg)}
+          <button class="btn btn-secondary btn-sm" onclick="event.stopPropagation();openMsgModal(${f.id},'${f.name}')">💬</button>
+          <span class="fam-chevron">▾</span></div>
+      </div>
+      <div class="fam-body">
+        <div style="overflow-x:auto"><table class="data-table">
+          <thead><tr><th>Child</th><th>Grade</th><th>Minutes</th><th>Skills</th><th>Energy Pts</th><th>Status</th></tr></thead>
+          <tbody>${childRows}</tbody></table></div>
+        <div style="margin-top:7px;font-size:10px;color:var(--muted)">
+          Family: <strong style="color:var(--teal)">${fMin} min</strong> · ${fSk} skills · ${fEp.toLocaleString()} pts · Registered ${new Date(f.createdAt).toLocaleDateString()}
+        </div>
+      </div></div>`;
+  });
+  el.innerHTML=html;
+}
+function renderDirReports(){
+  document.getElementById('dt-reports').innerHTML=`
+  <div class="page-title">Progress Reports</div><div class="page-sub">All logged entries across all families.</div>
+  <div style="display:flex;gap:8px;margin-bottom:12px">
+    <button class="btn btn-gold btn-sm" onclick="exportCSV()">⬇ Export CSV</button>
+    <button class="btn btn-secondary btn-sm" onclick="exportFullReport()">⬇ Full Report</button>
+  </div>
+  <div class="card" style="overflow-x:auto">
+    <table class="data-table">
+      <thead><tr><th>Family</th><th>Child</th><th>Grade</th><th>Week</th><th>Min</th><th>Skills</th><th>Energy</th><th>Notes</th></tr></thead>
+      <tbody>${DB.logs.length?[...DB.logs].reverse().map(l=>{
+        const f=DB.families.find(x=>x.id===l.fid),ch=f?.children[l.ci];
+        return`<tr><td>${f?.name||'?'}</td><td>${ch?.name||'?'}</td><td>${gtag(ch?.grade||'')}</td>
+          <td style="color:var(--teal);font-weight:700">Wk${l.week}</td>
+          <td>${l.minutes}</td><td>${l.skills}</td><td>${l.energy.toLocaleString()}</td>
+          <td style="color:var(--muted);max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${l.notes||'—'}</td></tr>`;
+      }).join(''):`<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:20px">No entries yet.</td></tr>`}
+      </tbody>
+    </table>
+  </div>`;
+}
+function renderDirLeaderboard(){
+  const all=[];
+  DB.families.forEach(f=>f.children.forEach((ch,i)=>{
+    const t=cTotals(f.id,i);all.push({name:ch.name,fName:f.name,grade:ch.grade,...t});
+  }));all.sort((a,b)=>b.energy-a.energy);
+  document.getElementById('dt-leaderboard').innerHTML=`
+  <div class="page-title">Summer Leaderboard</div><div class="page-sub">Ranked by total energy points earned.</div>
+  <div class="card">${all.length?all.map((c,i)=>`
+    <div class="lb-row">
+      <div class="lb-rank ${i===0?'r1':i===1?'r2':i===2?'r3':''}">${i+1}</div>
+      <div class="lb-info"><div class="lb-name">${c.name} <span style="color:var(--muted);font-size:10px">(${c.fName})</span></div>
+        <div class="lb-meta">${gtag(c.grade)} · ${c.minutes} min · ${c.skills} skills</div></div>
+      <div class="lb-pts">${c.energy.toLocaleString()} pts</div>
+    </div>`).join(''):'<div style="color:var(--muted);padding:12px 0;text-align:center">No data yet.</div>'}</div>`;
+}
+function renderDirStaffView(){
+  let html=`<div class="page-title">Staff Overview</div><div class="page-sub">All staff members and their assigned families.</div>`;
+  if(!DB.staff.length){html+='<div class="card"><p style="color:var(--muted);font-size:12px">No staff members added yet. An admin can add staff.</p></div>';}
+  DB.staff.forEach(s=>{
+    const assigned=DB.families.filter(f=>s.families?.includes(f.id));
+    html+=`<div class="user-card">
+      <div class="user-avatar" style="background:rgba(56,189,248,.18);color:var(--sky)">${s.name[0]}</div>
+      <div class="user-info">
+        <div class="user-name">${s.name}</div>
+        <div class="user-meta"><span class="role-pill ${rolePillClass(s.role)}">${roleLabel(s.role)}</span> · ${s.email||'no email'} · ${assigned.length} families</div>
+      </div></div>`;
+  });
+  document.getElementById('dt-staff-view').innerHTML=html;
+}
+
+// ══════════════════════════════════════════════
+//  ADMIN SCREEN
+// ══════════════════════════════════════════════
+function renderAdminScreen(){renderAdminDashboard();}
+function renderAdminDashboard(){
+  document.getElementById('at-dashboard').innerHTML=`
+  <div class="page-title">Admin Dashboard</div><div class="page-sub">Program health at a glance.</div>
+  <div class="stat-grid">
+    <div class="stat-tile st-teal"><div class="stat-label">Staff Members</div><div class="stat-num">${DB.staff.length}</div><div class="stat-hint">active</div></div>
+    <div class="stat-tile st-gold"><div class="stat-label">Families</div><div class="stat-num">${DB.families.length}</div><div class="stat-hint">registered</div></div>
+    <div class="stat-tile st-coral"><div class="stat-label">Announcements</div><div class="stat-num">${DB.announcements.length}</div><div class="stat-hint">posted</div></div>
+    <div class="stat-tile st-lav"><div class="stat-label">Messages</div><div class="stat-num">${DB.messages.length}</div><div class="stat-hint">total sent</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span>⚡</span> Quick Actions</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-primary btn-sm" onclick="document.querySelector('[onclick*=\\'aTab(\\'staff-mgmt\\']').click()">+ Add Staff</button>
+      <button class="btn btn-secondary btn-sm" onclick="openModal('modal-ann')">📢 Post Announcement</button>
+      <button class="btn btn-gold btn-sm" onclick="exportCSV()">⬇ Export CSV</button>
+    </div>
+  </div>`;
+}
+function renderAdminStaff(){
+  const el=document.getElementById('at-staff-mgmt');
+  let html=`<div class="sec-header"><div class="sec-title">Staff Members (${DB.staff.length})</div>
+    <button class="btn btn-primary btn-sm" onclick="openAddStaffModal()">+ Add Staff</button></div>`;
+  if(!DB.staff.length)html+='<div class="card"><p style="color:var(--muted);font-size:12px">No staff yet. Click + Add Staff to begin.</p></div>';
+  DB.staff.forEach((s,idx)=>{
+    const assigned=DB.families.filter(f=>s.families?.includes(f.id));
+    html+=`<div class="user-card">
+      <div class="user-avatar" style="background:rgba(56,189,248,.18);color:var(--sky)">${s.name[0]}</div>
+      <div class="user-info">
+        <div class="user-name">${s.name}</div>
+        <div class="user-meta"><span class="role-pill ${rolePillClass(s.role)}">${roleLabel(s.role)}</span>
+          · ${s.email||'no email'} · Assigned: ${assigned.map(f=>f.name).join(', ')||'None'}</div>
+      </div>
+      <div class="user-actions">
+        <button class="btn btn-danger btn-sm" onclick="removeStaff(${idx})">Remove</button>
+      </div></div>`;
+  });
+  el.innerHTML=html;
+}
+function openAddStaffModal(){
+  document.getElementById('ns-name').value='';
+  document.getElementById('ns-email').value='';
+  document.getElementById('ns-role').value='staff';
+  const cbs=document.getElementById('ns-family-checkboxes');
+  cbs.innerHTML=DB.families.map(f=>`
+    <label style="display:flex;align-items:center;gap:5px;font-size:11px;cursor:pointer;
+      background:rgba(255,255,255,.04);padding:4px 9px;border-radius:6px;border:1px solid var(--border2)">
+      <input type="checkbox" value="${f.id}" style="width:auto"> ${f.name}
+    </label>`).join('');
+  openModal('modal-staff');
+}
+function saveStaff(){
+  const name=v('ns-name'),email=v('ns-email'),role=v('ns-role');
+  if(!name){toast('Enter staff name.','error');return;}
+  const checked=document.querySelectorAll('#ns-family-checkboxes input:checked');
+  const families=[...checked].map(c=>+c.value);
+  DB.staff.push({id:'s'+DB.nid++,name,email,role,families,createdAt:new Date().toISOString()});
+  logAudit('STAFF_ADDED',`${CUR.name} added ${name} as ${roleLabel(role)}`);save();
+  closeModal('modal-staff');renderAdminStaff();toast(`${name} added as ${roleLabel(role)}! ✓`,'success');
+}
+function removeStaff(idx){
+  const s=DB.staff[idx];if(!s)return;
+  DB.staff.splice(idx,1);logAudit('STAFF_REMOVED',`${CUR.name} removed ${s.name}`);save();
+  renderAdminStaff();toast(`${s.name} removed.`,'info');
+}
+function renderAdminSettings(){
+  document.getElementById('at-settings').innerHTML=`
+  <div class="page-title">Program Settings</div><div class="page-sub">Update program information shown throughout the app.</div>
+  <div class="card" style="max-width:500px">
+    <div class="field"><label>Program Name</label>
+      <input type="text" id="set-name" value="${DB.settings.programName}"></div>
+    <div class="field-row">
+      <div class="field"><label>Start Date</label><input type="text" id="set-start" value="${DB.settings.startDate}"></div>
+      <div class="field"><label>End Date</label><input type="text" id="set-end" value="${DB.settings.endDate}"></div>
+    </div>
+    <button class="btn btn-primary btn-sm" onclick="saveSettings()">Save Settings ✓</button>
+  </div>`;
+}
+function saveSettings(){
+  DB.settings.programName=v('set-name')||DB.settings.programName;
+  DB.settings.startDate=v('set-start')||DB.settings.startDate;
+  DB.settings.endDate=v('set-end')||DB.settings.endDate;
+  logAudit('SETTINGS_UPDATED',`${CUR.name} updated program settings`);save();
+  toast('Settings saved! ✓','success');
+}
+function renderPermissions(){
+  const PERMS=[
+    {label:'View own family progress', parent:true, staff:true, director:true, admin:true, super:true},
+    {label:'Log minutes & skills',      parent:true, staff:false,director:false,admin:false,super:true},
+    {label:'View assigned families',   parent:false,staff:true, director:true, admin:true, super:true},
+    {label:'View ALL families',        parent:false,staff:false,director:true, admin:true, super:true},
+    {label:'Send messages to families',parent:true, staff:true, director:true, admin:true, super:true},
+    {label:'Post announcements',       parent:false,staff:false,director:true, admin:true, super:true},
+    {label:'Export CSV reports',       parent:false,staff:false,director:true, admin:true, super:true},
+    {label:'Add / remove staff',       parent:false,staff:false,director:false,admin:true, super:true},
+    {label:'Manage program settings',  parent:false,staff:false,director:false,admin:true, super:true},
+    {label:'Change passcodes',         parent:false,staff:false,director:false,admin:false,super:true},
+    {label:'View audit log',           parent:false,staff:false,director:false,admin:false,super:true},
+    {label:'Delete / reset data',      parent:false,staff:false,director:false,admin:false,super:true},
+  ];
+  const roles=['parent','staff','director','admin','super'];
+  let html=`<div class="page-title">Roles &amp; Permissions</div>
+    <div class="page-sub">Read-only reference for all role capabilities.</div>
+    <div class="card" style="overflow-x:auto">
+    <table class="data-table">
+      <thead><tr><th>Permission</th>${roles.map(r=>`<th><span class="role-pill ${rolePillClass(r)}">${roleLabel(r)}</span></th>`).join('')}</tr></thead>
+      <tbody>${PERMS.map((p,i)=>`
+        <tr style="${i%2?'background:rgba(255,255,255,.015)':''}">
+          <td style="font-size:12px">${p.label}</td>
+          ${roles.map(r=>`<td style="text-align:center">${p[r]?'<span style="color:var(--success);font-size:14px">✓</span>':'<span style="color:rgba(255,255,255,.15);font-size:12px">—</span>'}</td>`).join('')}
+        </tr>`).join('')}
+      </tbody>
+    </table></div>`;
+  document.getElementById('at-permissions').innerHTML=html;
+}
+
+// ══════════════════════════════════════════════
+//  SUPER ADMIN SCREEN
+// ══════════════════════════════════════════════
+function renderSuperScreen(){renderSuperSystem();}
+function renderSuperSystem(){
+  const totLogs=DB.logs.length,totMin=DB.logs.reduce((s,l)=>s+(l.minutes||0),0);
+  document.getElementById('sat-system').innerHTML=`
+  <div class="page-title">System Overview</div><div class="page-sub">Full program data at a glance.</div>
+  <div class="stat-grid">
+    <div class="stat-tile st-teal"><div class="stat-label">Families</div><div class="stat-num">${DB.families.length}</div><div class="stat-hint">registered</div></div>
+    <div class="stat-tile st-sky"><div class="stat-label">Children</div><div class="stat-num">${DB.families.reduce((s,f)=>s+f.children.length,0)}</div><div class="stat-hint">enrolled</div></div>
+    <div class="stat-tile st-gold"><div class="stat-label">Staff</div><div class="stat-num">${DB.staff.length}</div><div class="stat-hint">members</div></div>
+    <div class="stat-tile st-coral"><div class="stat-label">Log Entries</div><div class="stat-num">${totLogs}</div><div class="stat-hint">total</div></div>
+    <div class="stat-tile st-lav"><div class="stat-label">Total Minutes</div><div class="stat-num">${totMin.toLocaleString()}</div><div class="stat-hint">logged</div></div>
+    <div class="stat-tile st-green"><div class="stat-label">Audit Events</div><div class="stat-num">${DB.audit.length}</div><div class="stat-hint">recorded</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span>⚙️</span> Quick Actions</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-pink btn-sm" onclick="openPasscodeModal('staff','Staff')">🔑 Staff Passcode</button>
+      <button class="btn btn-pink btn-sm" onclick="openPasscodeModal('director','Director')">🔑 Director Passcode</button>
+      <button class="btn btn-pink btn-sm" onclick="openPasscodeModal('admin','Admin')">🔑 Admin Passcode</button>
+      <button class="btn btn-pink btn-sm" onclick="openPasscodeModal('super','Super Admin')">🔑 Super Passcode</button>
+      <button class="btn btn-gold btn-sm" onclick="exportCSV()">⬇ Export CSV</button>
+    </div>
+  </div>`;
+}
+function renderSuperUsers(){
+  let html=`<div class="page-title">All Users</div><div class="page-sub">Every registered family and staff member.</div>
+  <div class="card" style="margin-bottom:12px"><div class="card-title"><span>👨‍👩‍👧</span> Families (${DB.families.length})</div>
+    ${DB.families.length?DB.families.map(f=>`
+    <div class="user-card" style="margin-bottom:7px">
+      <div class="user-avatar" style="background:${f.abg};color:${f.afg}">${f.name[0]}</div>
+      <div class="user-info">
+        <div class="user-name">${f.name} Family</div>
+        <div class="user-meta">${f.parentName} · ${f.email||'—'} · ${f.children.length} children · Registered ${new Date(f.createdAt).toLocaleDateString()}</div>
+      </div>
+      <div class="user-actions">
+        <button class="btn btn-danger btn-sm" onclick="superDeleteFamily(${f.id})">Delete</button>
+      </div></div>`).join(''):'<p style="color:var(--muted);font-size:12px">No families.</p>'}
+  </div>
+  <div class="card"><div class="card-title"><span>🧑‍🏫</span> Staff (${DB.staff.length})</div>
+    ${DB.staff.length?DB.staff.map((s,i)=>`
+    <div class="user-card" style="margin-bottom:7px">
+      <div class="user-avatar" style="background:rgba(56,189,248,.18);color:var(--sky)">${s.name[0]}</div>
+      <div class="user-info">
+        <div class="user-name">${s.name}</div>
+        <div class="user-meta"><span class="role-pill ${rolePillClass(s.role)}">${roleLabel(s.role)}</span> · ${s.email||'—'}</div>
+      </div>
+      <div class="user-actions">
+        <button class="btn btn-danger btn-sm" onclick="removeStaff(${i});renderSuperUsers()">Delete</button>
+      </div></div>`).join(''):'<p style="color:var(--muted);font-size:12px">No staff.</p>'}
+  </div>`;
+  document.getElementById('sat-users').innerHTML=html;
+}
+function superDeleteFamily(fid){
+  if(!confirm('Delete this family and ALL their log data? This cannot be undone.'))return;
+  DB.families=DB.families.filter(f=>f.id!==fid);
+  DB.logs=DB.logs.filter(l=>l.fid!==fid);
+  DB.messages=DB.messages.filter(m=>m.famId!==fid);
+  logAudit('FAMILY_DELETED',`${CUR.name} deleted family ${fid}`);save();
+  renderSuperUsers();toast('Family deleted.','info');
+}
+function renderSuperData(){
+  document.getElementById('sat-data').innerHTML=`
+  <div class="page-title">Data Management</div><div class="page-sub">Backup and reset program data.</div>
+  <div class="card" style="margin-bottom:11px">
+    <div class="card-title"><span>💾</span> Backup Data</div>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:11px">Export a full JSON backup of all program data.</p>
+    <button class="btn btn-primary btn-sm" onclick="backupData()">⬇ Download JSON Backup</button>
+  </div>
+  <div class="card" style="margin-bottom:11px">
+    <div class="card-title"><span>📥</span> Restore Data</div>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:8px">Upload a previously exported JSON file to restore data.</p>
+    <input type="file" accept=".json" id="restore-file" style="font-size:12px;color:var(--white)">
+    <button class="btn btn-secondary btn-sm" style="margin-top:8px" onclick="restoreData()">Restore from File</button>
+  </div>
+  <div class="card" style="border-color:rgba(239,68,68,.3)">
+    <div class="card-title" style="color:var(--coral)"><span>⚠️</span> Danger Zone</div>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:8px">These actions are permanent and cannot be undone.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-danger btn-sm" onclick="resetLogs()">Clear All Logs</button>
+      <button class="btn btn-danger btn-sm" onclick="resetAll()">Factory Reset</button>
+    </div>
+  </div>`;
+}
+function backupData(){
+  const blob=new Blob([JSON.stringify(DB,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download=`react-wylie-backup-${new Date().toISOString().slice(0,10)}.json`;a.click();
+  toast('Backup downloaded! ✓','success');
+}
+function restoreData(){
+  const file=document.getElementById('restore-file').files[0];
+  if(!file){toast('Select a file first.','error');return;}
+  const r=new FileReader();
+  r.onload=e=>{try{DB=JSON.parse(e.target.result);save();toast('Data restored! Reload to see changes.','success');}
+    catch(err){toast('Invalid backup file.','error');}};
+  r.readAsText(file);
+}
+function resetLogs(){
+  if(!confirm('Delete ALL log entries? Family registrations will remain.'))return;
+  DB.logs=[];logAudit('LOGS_CLEARED',`${CUR.name} cleared all log entries`);save();
+  toast('All logs cleared.','info');
+}
+function resetAll(){
+  if(!confirm('FACTORY RESET: Delete ALL data including families, staff, and logs? This cannot be undone.'))return;
+  localStorage.removeItem(KEY);location.reload();
+}
+function renderSuperAudit(){
+  const logs=DB.audit.slice(0,100);
+  document.getElementById('sat-audit').innerHTML=`
+  <div class="page-title">Audit Log</div><div class="page-sub">Last 100 system events.</div>
+  <div class="card" style="overflow-x:auto">
+    <table class="data-table">
+      <thead><tr><th>Time</th><th>User</th><th>Role</th><th>Action</th><th>Detail</th></tr></thead>
+      <tbody>${logs.length?logs.map((e,i)=>`
+        <tr style="${i%2?'background:rgba(255,255,255,.01)':''}">
+          <td style="white-space:nowrap;color:var(--muted)">${new Date(e.at).toLocaleString()}</td>
+          <td>${e.user}</td>
+          <td><span class="role-pill ${rolePillClass(e.role)}">${roleLabel(e.role)}</span></td>
+          <td style="color:var(--sky);font-size:11px;font-weight:600">${e.action}</td>
+          <td style="color:var(--muted);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${e.detail}</td>
+        </tr>`).join(''):'<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:18px">No events yet.</td></tr>'}
+      </tbody>
+    </table>
+  </div>`;
+}
+function renderSuperPasscodes(){
+  const roles=['staff','director','admin','super'];
+  let html=`<div class="page-title">Manage Passcodes</div>
+    <div class="page-sub">Update access passcodes for each role. Changes take effect immediately.</div>`;
+  roles.forEach(r=>{
+    html+=`<div class="card" style="margin-bottom:10px">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div><span class="role-pill ${rolePillClass(r)}">${roleLabel(r)}</span>
+          <span style="font-size:12px;color:var(--muted);margin-left:10px">Current: <strong style="color:${roleColor(r)}">${DB.passcodes[r]}</strong></span></div>
+        <button class="btn btn-pink btn-sm" onclick="openPasscodeModal('${r}','${roleLabel(r)}')">🔑 Change</button>
+      </div></div>`;
+  });
+  document.getElementById('sat-passcodes').innerHTML=html;
+}
+function openPasscodeModal(role,label){
+  pcTarget=role;
+  document.getElementById('pc-sub').textContent=`For: ${label}`;
+  document.getElementById('pc-new').value='';
+  openModal('modal-passcode');
+}
+function savePasscode(){
+  const np=v('pc-new');if(!np||np.length<4){toast('Passcode must be at least 4 characters.','error');return;}
+  DB.passcodes[pcTarget]=np;logAudit('PASSCODE_CHANGED',`${CUR.name} changed ${pcTarget} passcode`);save();
+  closeModal('modal-passcode');
+  if(document.getElementById('sat-passcodes').classList.contains('active'))renderSuperPasscodes();
+  toast(`${roleLabel(pcTarget)} passcode updated! ✓`,'success');
+}
+
+// ══════════════════════════════════════════════
+//  SHARED: ANNOUNCEMENTS
+// ══════════════════════════════════════════════
+function renderAnnouncements(panelId,role){
+  const canPost=['director','admin','super'].includes(role);
+  const visible=DB.announcements.filter(a=>a.audience==='all'||(a.audience==='staff'&&['staff','director','admin','super'].includes(role))||(a.audience==='parents'&&role==='parent'));
+  let html=`<div class="page-title">Announcements</div><div class="page-sub">Program-wide messages from leadership.</div>`;
+  if(canPost)html+=`<div style="margin-bottom:12px"><button class="btn btn-primary btn-sm" onclick="openModal('modal-ann')">📢 Post Announcement</button></div>`;
+  html+=visible.length?visible.slice().reverse().map(a=>`
+    <div class="announcement">
+      <div class="ann-header"><div class="ann-title">${a.title}</div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="ann-date">${new Date(a.at).toLocaleDateString()}</div>
+          ${canPost?`<button class="btn btn-danger btn-sm" onclick="deleteAnn('${a.id}','${panelId}','${role}')">×</button>`:''}
+        </div>
+      </div>
+      <span class="ann-tag ${a.audience==='all'?'at-all':a.audience==='staff'?'at-staff':'at-parents'}">
+        ${a.audience==='all'?'📢 Everyone':a.audience==='staff'?'🧑‍🏫 Staff Only':'👨‍👩‍👧 Parents Only'}
+      </span>
+      <div class="ann-body">${a.body}</div>
+      <div style="font-size:10px;color:var(--muted);margin-top:7px">Posted by ${a.postedBy}</div>
+    </div>`).join(''):'<div class="card"><p style="color:var(--muted);font-size:12px">No announcements yet.</p></div>';
+  document.getElementById(panelId).innerHTML=html;
+}
+function saveAnn(){
+  const title=v('ann-title'),body=v('ann-body'),audience=v('ann-audience');
+  if(!title||!body){toast('Enter title and message.','error');return;}
+  DB.announcements.push({id:'n'+DB.nid++,title,body,audience,postedBy:CUR.name,at:new Date().toISOString()});
+  logAudit('ANNOUNCEMENT_POSTED',`${CUR.name}: "${title}"`);save();closeModal('modal-ann');
+  toast('Announcement posted! ✓','success');
+}
+function deleteAnn(id,panelId,role){
+  DB.announcements=DB.announcements.filter(a=>a.id!==id);
+  logAudit('ANNOUNCEMENT_DELETED',`${CUR.name} deleted announcement ${id}`);save();
+  renderAnnouncements(panelId,role);toast('Announcement removed.','info');
+}
+
+// ══════════════════════════════════════════════
+//  SHARED: GRADE GOALS + GUIDE
+// ══════════════════════════════════════════════
+const BANDS=[
+  {id:'k2',label:'K–2',name:'Kindergarten – 2nd Grade',range:'Early Learners · Ages 5–8',col:'var(--teal)',
+    goals:[{ic:'⏱️',b:'90–120 min/week',d:'20–30 min/session, 3–4 days per week'},{ic:'🔢',b:'Math: Counting, Addition & Subtraction',d:'Early Math · Within 20 · Place Value'},{ic:'📖',b:'Reading: Phonics & Early Literacy',d:'Khan Academy Kids: Letters, Sounds'},{ic:'⭐',b:'Monthly Goal: 2,000+ Energy Points',d:'3 exercises to mastery each month'},{ic:'👨‍👩‍👧',b:'Parent Role: Co-viewer',d:'Sit with child; celebrate each exercise'}]},
+  {id:'35',label:'3–5',name:'3rd – 5th Grade',range:'Elementary · Ages 8–11',col:'var(--gold)',
+    goals:[{ic:'⏱️',b:'120–150 min/week',d:'30 min/session, 4 days per week'},{ic:'🔢',b:'Math: Multiplication, Fractions, Division',d:'3rd: Tables · 4th: Decimals · 5th: Word problems'},{ic:'📖',b:'Grammar & Vocabulary',d:'Khan Academy Language Arts'},{ic:'⭐',b:'Monthly Goal: 5,000+ Energy Points',d:'5 skills to Mastered level'},{ic:'👨‍👩‍👧',b:'Parent Role: Weekly Check-in',d:'Review progress every Sunday'}]},
+  {id:'68',label:'6–8',name:'6th – 8th Grade',range:'Middle School · Ages 11–14',col:'var(--coral)',
+    goals:[{ic:'⏱️',b:'150–200 min/week',d:'30–45 min/session, 4–5 days per week'},{ic:'🔢',b:'Math: Pre-Algebra & Algebra I',d:'6th: Ratios · 7th: Expressions · 8th: Algebra I'},{ic:'🔬',b:'Bonus: Science or SAT Intro',d:'Middle school science OR SAT/PSAT prep'},{ic:'⭐',b:'Monthly Goal: 8,000+ Energy Points',d:'1 full unit; 1 challenge exercise'},{ic:'👨‍👩‍👧',b:'Parent Role: Goal-Setting Partner',d:'Co-create weekly goal; review bi-weekly'}]},
+  {id:'912',label:'9–12',name:'9th – 12th Grade',range:'High School · Ages 14–18',col:'var(--lav)',
+    goals:[{ic:'⏱️',b:'200–250 min/week',d:'45–60 min/session, 5 days per week'},{ic:'📐',b:'Math: Algebra II, Geometry, Pre-Calc, or AP',d:'Based on upcoming fall course'},{ic:'🎓',b:'SAT/ACT Prep: Required',d:'1 full SAT section per week on Khan Academy'},{ic:'⭐',b:'Monthly Goal: 15,000+ Energy Points',d:'2 units; Familiar+ on all core skills'},{ic:'👨‍👩‍👧',b:'Parent Role: Accountability Monitor',d:'View parent dashboard monthly'}]},
+];
+function renderGradeGoals(cid){
+  const el=document.getElementById(cid);if(!el)return;
+  el.innerHTML=`<div class="page-title">Grade-Band Goals</div><div class="page-sub">Click a band to expand.</div>`+
+  BANDS.map(b=>`
+    <div class="band-card" id="bc-${cid}-${b.id}">
+      <div class="band-header" onclick="toggleBand('${cid}','${b.id}')">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="band-dot" style="color:${b.col};border-color:${b.col};background:rgba(255,255,255,.03)">${b.label}</div>
+          <div><div style="font-family:'Syne',sans-serif;font-weight:700;font-size:13px">${b.name}</div>
+          <div style="font-size:11px;color:var(--muted)">${b.range}</div></div>
+        </div>
+        <span class="bc-c-${cid}-${b.id}" style="color:var(--muted);font-size:12px;transition:transform .25s">▾</span>
+      </div>
+      <div class="band-body">${b.goals.map(g=>`
+        <div class="goal-row"><div class="goal-ic">${g.ic}</div>
+        <div class="goal-txt"><b>${g.b}</b><small>${g.d}</small></div></div>`).join('')}
+      </div></div>`).join('');
+}
+function toggleBand(cid,bid){
+  const card=document.getElementById(`bc-${cid}-${bid}`);
+  card.classList.toggle('band-open');
+  const c=card.querySelector(`.bc-c-${cid}-${bid}`);
+  if(c)c.style.transform=card.classList.contains('band-open')?'rotate(180deg)':'';
+}
+const WDATA=[
+  {w:'Week 1 (Jun 2–6)',t:'Setup & Placement — Complete diagnostic; configure parent accounts.',a:'Director sends Welcome Letter + login guide.'},
+  {w:'Week 2 (Jun 9–13)',t:'Core Skills Activation — Every grade starts primary subject.',a:'🚀 Launched badge (150+ min). Follow up with 0-min families.'},
+  {w:'Week 3 (Jun 16–20)',t:'Expand Subjects — Add Reading/ELA or Science.',a:'Families submit Week 1–2 progress report.'},
+  {w:'Week 4 (Jun 23–27)',t:'Mid-Point Push — Students attempt one level above. Check-in event.',a:'🏆 Halfway Hero badge. Director reviews all reports.'},
+  {w:'Week 5 (Jun 30–Jul 4)',t:'Deep Dive — Focus on each student\'s biggest gap from placement.',a:'Staff sends personalized encouragement notes.'},
+  {w:'Week 6 (Jul 7–11)',t:'Stretch Goals — All students attempt 1 level above. 9–12: full SAT practice test.',a:'⚡ Unstoppable badge (15+ skills). Optional leaderboard update.'},
+  {w:'Week 7 (Jul 14–18)',t:'Review & Reinforce — Push "Attempted" skills to "Mastered."',a:'Director prepares Summer Scholar certificates.'},
+  {w:'Week 8 (Jul 28–Aug 1)',t:'Celebration Week — Final push. Community event August 1.',a:'🎓 Summer Scholar certificates. Final reports due.'},
+];
+function renderGuide(cid){
+  const el=document.getElementById(cid);if(!el)return;
+  el.innerHTML=`<div class="page-title">Program Guide</div><div class="page-sub">8-week schedule, key dates &amp; reporting info.</div>
+  <div class="guide-grid" style="margin-bottom:12px">
+    <div class="card"><div class="card-title"><span>🎯</span> Mission</div>
+      <p style="font-size:12px;color:var(--muted);line-height:1.7">REACT-Wylie's Summer Khan Academy Program closes the learning gap for every student K–12 through consistent, structured practice — with families as accountability partners.</p></div>
+    <div class="card"><div class="card-title"><span>📬</span> Submit Reports</div>
+      <p style="font-size:12px;color:var(--muted);line-height:1.9">Email: <strong style="color:var(--teal)">director@reactwylie.org</strong><br>
+      Subject: <em>[Family Name] – Khan Report Wk #</em><br>Paper drop box accepted.<br>Due: Weeks 2, 4, 6, 8</p></div>
+  </div>
+  <div class="card"><div class="card-title"><span>📅</span> 8-Week Curriculum Map</div>
+    <div style="overflow-x:auto"><table class="week-map">
+      <thead><tr><th>Week</th><th>Theme &amp; Activities</th><th>Accountability</th></tr></thead>
+      <tbody>${WDATA.map((w,i)=>`<tr style="${i%2?'background:rgba(255,255,255,.01)':''}">
+        <td class="wm-week">${w.w}</td><td>${w.t}</td><td style="color:var(--muted)">${w.a}</td>
+      </tr>`).join('')}</tbody>
+    </table></div>
+  </div>`;
+}
+
+// ══════════════════════════════════════════════
+//  EXPORTS
+// ══════════════════════════════════════════════
+function exportCSV(){
+  const rows=[['Family','Parent','Email','Child','Grade','Total Min','Skills','Energy Pts','Weeks Active','Status']];
+  DB.families.forEach(f=>f.children.forEach((ch,i)=>{
+    const t=cTotals(f.id,i),st=cStatus(f.id,i,ch.grade);
+    rows.push([f.name,f.parentName,f.email,ch.name,ch.grade,t.minutes,t.skills,t.energy,t.weeks,st.label]);
+  }));
+  const csv=rows.map(r=>r.map(c=>`"${c}"`).join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download='react-wylie-progress.csv';a.click();
+  logAudit('CSV_EXPORTED',`${CUR.name} exported CSV`);save();toast('CSV exported! ✓','success');
+}
+function exportFullReport(){
+  const rows=[['Family','Parent','Email','Child','Grade','Week','Minutes','Skills','Energy Pts','Notes','Date']];
+  DB.logs.forEach(l=>{
+    const f=DB.families.find(x=>x.id===l.fid),ch=f?.children[l.ci];
+    rows.push([f?.name||'',f?.parentName||'',f?.email||'',ch?.name||'',ch?.grade||'',
+      l.week,l.minutes,l.skills,l.energy,l.notes,new Date(l.at).toLocaleDateString()]);
+  });
+  const csv=rows.map(r=>r.map(c=>`"${c}"`).join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download='react-wylie-full-report.csv';a.click();toast('Full report exported! ✓','success');
+}
+
+// ══════════════════════════════════════════════
+//  SHARED UI
+// ══════════════════════════════════════════════
+document.querySelectorAll('.modal-overlay').forEach(o=>{
+  o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open')});
+});
+function addChildRowTo(cid){
+  const c=document.getElementById(cid);
+  const row=document.createElement('div');row.className='child-input-row';
+  row.innerHTML=`<input type="text" placeholder="Child's first name">
+    <select><option value="">Grade</option><option>K</option><option>1st</option><option>2nd</option><option>3rd</option>
+      <option>4th</option><option>5th</option><option>6th</option><option>7th</option><option>8th</option>
+      <option>9th</option><option>10th</option><option>11th</option><option>12th</option></select>
+    <button class="remove-row-btn" onclick="rmChildRow(this)">×</button>`;
+  c.appendChild(row);
+}
+function rmChildRow(btn){
+  const c=btn.closest('.children-inputs');
+  if(c.querySelectorAll('.child-input-row').length>1)btn.closest('.child-input-row').remove();
+}
+
+// ══════════════════════════════════════════════
+//  SEED DEMO DATA
+// ══════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded',()=>{
+  if(DB.families.length===0){
+    const demo=[
+      {name:'Williams',pn:'Sandra Williams',em:'sandra@email.com',ch:[{name:'Aiden',grade:'4th'},{name:'Mia',grade:'7th'}]},
+      {name:'Torres',  pn:'Maria Torres',   em:'maria@email.com', ch:[{name:'Sofia',grade:'K'},{name:'Diego',grade:'2nd'},{name:'Carlos',grade:'10th'}]},
+      {name:'Johnson', pn:'David Johnson',  em:'david@email.com', ch:[{name:'Kayla',grade:'8th'}]},
+      {name:'Brown',   pn:'Lisa Brown',     em:'lisa@email.com',  ch:[{name:'Marcus',grade:'3rd'},{name:'Tia',grade:'5th'}]},
+    ];
+    demo.forEach(fd=>{
+      const pal=AVATARS[DB.families.length%AVATARS.length];
+      const f={id:DB.nid++,name:fd.name,parentName:fd.pn,email:fd.em,phone:'',
+        children:fd.ch,abg:pal[0],afg:pal[1],assignedStaff:null,checkins:{},createdAt:new Date().toISOString()};
+      DB.families.push(f);
+      fd.ch.forEach((ch,ci)=>{
+        const tgt=bTargets(ch.grade);
+        for(let w=1;w<=5;w++){
+          DB.logs.push({id:'l'+DB.nid++,fid:f.id,ci,week:w,
+            minutes:Math.round(tgt.min*(0.8+Math.random()*.5)),
+            skills:Math.ceil(Math.random()*5)+1,
+            energy:Math.round(tgt.pts*(.65+Math.random()*.75)),
+            notes:'',at:new Date().toISOString()});
+        }
+      });
+    });
+    // Demo staff
+    DB.staff.push({id:'s1',name:'Ms. Davis',email:'davis@reactwylie.org',role:'staff',
+      families:[DB.families[0].id,DB.families[1].id],createdAt:new Date().toISOString()});
+    DB.staff.push({id:'s2',name:'Mr. Clark',email:'clark@reactwylie.org',role:'staff',
+      families:[DB.families[2].id,DB.families[3].id],createdAt:new Date().toISOString()});
+    // Demo announcement
+    DB.announcements.push({id:'n1',title:'Welcome to Khan Academy Summer 2026!',
+      body:'We\'re so excited to kick off the summer program with you. Log your first session this week to earn the 🚀 Launched badge! Check the Program Guide tab for the full 8-week schedule.',
+      audience:'all',postedBy:'Director of Education',at:new Date().toISOString()});
+    save();
+  }
+});
+
+// ══════════════════════════════════════════════
+//  PWA — MANIFEST, SERVICE WORKER, INSTALL
+// ══════════════════════════════════════════════
+
+// Inline manifest (no separate file needed)
+const MANIFEST = {
+  name: 'REACT-Wylie Khan Tracker',
+  short_name: 'RW Tracker',
+  description: 'Khan Academy Summer 2026 progress tracker',
+  start_url: './',
+  display: 'standalone',
+  background_color: '#07111f',
+  theme_color: '#00d4aa',
+  orientation: 'any',
+  icons: [
+    { src: buildIcon(192), sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+    { src: buildIcon(512), sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+  ]
+};
+
+function buildIcon(sz) {
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${sz} ${sz}'>
+    <rect width='${sz}' height='${sz}' rx='${sz*.2}' fill='%2307111f'/>
+    <rect x='${sz*.08}' y='${sz*.08}' width='${sz*.84}' height='${sz*.84}' rx='${sz*.14}' fill='%230f2040'/>
+    <text x='${sz*.5}' y='${sz*.72}' text-anchor='middle' font-size='${sz*.55}'
+      font-family='Arial Black,sans-serif' fill='%2300d4aa' font-weight='900'>R</text>
+  </svg>`;
+  return 'data:image/svg+xml,' + svg.replace(/\n\s*/g,'');
+}
+
+// Inject manifest as blob URL
+(function injectManifest() {
+  try {
+    const blob = new Blob([JSON.stringify(MANIFEST)], { type: 'application/manifest+json' });
+    document.getElementById('pwa-manifest').href = URL.createObjectURL(blob);
+  } catch(e) {}
+})();
+
+// Service Worker (inline as blob)
+const SW_CODE = `
+const CACHE = 'rw-tracker-v1';
+const ASSETS = [self.location.pathname || '/'];
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', e => {
+  e.waitUntil(clients.claim());
+});
+self.addEventListener('fetch', e => {
+  if (e.request.method !== 'GET') return;
+  e.respondWith(
+    caches.match(e.request).then(cached => {
+      const fetched = fetch(e.request).then(res => {
+        if (res && res.status === 200) {
+          const clone = res.clone();
+          caches.open(CACHE).then(c => c.put(e.request, clone));
+        }
+        return res;
+      }).catch(() => cached);
+      return cached || fetched;
+    })
+  );
+});
+`;
+
+(function registerSW() {
+  if (!('serviceWorker' in navigator)) return;
+  try {
+    const blob = new Blob([SW_CODE], { type: 'application/javascript' });
+    const swUrl = URL.createObjectURL(blob);
+    navigator.serviceWorker.register(swUrl, { scope: './' })
+      .then(reg => {
+        // console.log('SW registered', reg);
+      })
+      .catch(() => {});
+  } catch(e) {}
+})();
+
+// Offline detection
+window.addEventListener('online',  () => { document.getElementById('offline-banner').style.display = 'none'; });
+window.addEventListener('offline', () => { document.getElementById('offline-banner').style.display = 'block'; });
+if (!navigator.onLine) document.getElementById('offline-banner').style.display = 'block';
+
+// Install prompt
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  const bar = document.getElementById('install-bar');
+  bar.style.display = 'flex';
+  // Add bottom padding to body so bar doesn't cover content
+  document.querySelector('.screen.active') && (document.querySelector('.screen.active').style.paddingBottom = '80px');
+});
+window.addEventListener('appinstalled', () => {
+  document.getElementById('install-bar').style.display = 'none';
+  deferredPrompt = null;
+  toast('App installed! Open from your home screen. 🎉', 'success');
+});
+function installApp() {
+  if (!deferredPrompt) { toast('Use your browser menu to install (Add to Home Screen).', 'info'); return; }
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(r => {
+    if (r.outcome === 'accepted') toast('Installing…', 'success');
+    deferredPrompt = null;
+    document.getElementById('install-bar').style.display = 'none';
+  });
+}
+function dismissInstall() {
+  document.getElementById('install-bar').style.display = 'none';
+}
+
+</script>
+</body>
+</html>
